@@ -1,0 +1,108 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --background: #f8f3e8;
+  --foreground: #18352c;
+  --card: #fffaf1;
+  --primary: #c65232;
+  --primary-foreground: #fffaf5;
+  --secondary: #173e32;
+  --secondary-foreground: #fff9ed;
+  --muted: #eee6d7;
+  --muted-foreground: #65736d;
+  --accent: #edbd67;
+  --accent-foreground: #3a2d16;
+  --border: #ded5c5;
+  --ring: #c65232;
+}
+
+.dark {
+  --background: #101d19;
+  --foreground: #f8f3e8;
+  --card: #162822;
+  --primary: #ef7956;
+  --primary-foreground: #20130f;
+  --secondary: #ecb85e;
+  --secondary-foreground: #16241f;
+  --muted: #223a32;
+  --muted-foreground: #afbeb8;
+  --accent: #e9af4e;
+  --accent-foreground: #271c09;
+  --border: #2d443c;
+  --ring: #ef7956;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+  --font-sans: var(--font-sans);
+  --font-display: var(--font-display);
+}
+
+* {
+  border-color: var(--border);
+}
+html {
+  scroll-behavior: smooth;
+}
+body {
+  text-rendering: optimizeLegibility;
+}
+::selection {
+  background: color-mix(in srgb, var(--primary) 25%, transparent);
+}
+.hero-orb {
+  position: absolute;
+  left: -10rem;
+  top: 5rem;
+  width: 30rem;
+  height: 30rem;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  filter: blur(2px);
+}
+.eyebrow {
+  color: var(--primary);
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.section-title {
+  margin-top: 1rem;
+  font-family: var(--font-display);
+  font-size: clamp(2.3rem, 5vw, 4rem);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+.section-copy {
+  margin-top: 1rem;
+  color: var(--muted-foreground);
+  font-size: 1.1rem;
+  line-height: 1.7;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

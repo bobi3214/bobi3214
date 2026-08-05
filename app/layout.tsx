@@ -1,0 +1,76 @@
+import type { Metadata, Viewport } from "next";
+import { DM_Sans, Fraunces } from "next/font/google";
+import { Footer } from "@/components/footer";
+import { Navbar } from "@/components/navbar";
+import { Providers } from "@/components/providers";
+import { env } from "@/lib/env";
+import "./globals.css";
+
+const sans = DM_Sans({
+  subsets: ["latin"],
+  variable: "--font-sans",
+  display: "swap",
+});
+const display = Fraunces({
+  subsets: ["latin"],
+  variable: "--font-display",
+  display: "swap",
+});
+
+export const metadata: Metadata = {
+  metadataBase: new URL(env.NEXT_PUBLIC_APP_URL),
+  title: { default: "Atithi — Belong anywhere", template: "%s · Atithi" },
+  description:
+    "Meet welcoming hosts, share real stories, and experience places through the people who call them home.",
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    title: "Atithi — Belong anywhere",
+    description: "Arrive as a traveler. Leave as a friend.",
+    url: "/",
+    siteName: "Atithi",
+    images: [
+      {
+        url: "/og.png",
+        width: 1792,
+        height: 917,
+        alt: "Travelers sharing tea with a local Atithi host in the Himalayas",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Atithi — Belong anywhere",
+    description: "Arrive as a traveler. Leave as a friend.",
+    images: ["/og.png"],
+  },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f8f3e8" },
+    { media: "(prefers-color-scheme: dark)", color: "#13231e" },
+  ],
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
+  return (
+    <html lang="en" suppressHydrationWarning>
+      <body
+        className={`${sans.variable} ${display.variable} bg-background text-foreground min-h-screen font-sans antialiased`}
+      >
+        <Providers>
+          <div className="flex min-h-screen flex-col">
+            <Navbar />
+            <main className="flex-1">{children}</main>
+            <Footer />
+          </div>
+        </Providers>
+      </body>
+    </html>
+  );
+}
