@@ -74,6 +74,15 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   secret: serverEnv.AUTH_SECRET,
   adapter: PrismaAdapter(prisma),
   providers,
+  logger: {
+    error(error) {
+      if ("type" in error && error.type === "CredentialsSignin") {
+        console.warn("[auth] Credentials sign-in rejected.");
+        return;
+      }
+      console.error(error);
+    },
+  },
   callbacks: {
     ...authConfig.callbacks,
     async signIn({ user, account, profile }) {
