@@ -110,6 +110,10 @@ Private profile management lives at `/profile`, with general editing, normalized
 
 Local image storage defaults to `uploads` with 5 MB avatar and 10 MB cover limits. Optional server-only variables are `UPLOAD_DIR`, `MAX_AVATAR_SIZE_MB`, and `MAX_COVER_SIZE_MB`. See [profile architecture](docs/profile-system.md), [Nepal location model](docs/nepal-location-model.md), [upload design](docs/file-uploads.md), and [profile privacy](docs/profile-privacy.md).
 
+## Host listings
+
+Phase 6 adds public Nepal homestay discovery at `/listings`, slug-based listing pages, and an authenticated host workspace under `/host`. Listings support Nepal locations, normalized amenities and languages, rules, attractions, transport, safety, simple availability, and secure local photo storage. See [listing architecture](docs/listings.md), [host authorization](docs/host-module.md), and [listing location privacy](docs/location-model.md).
+
 ## Troubleshooting PostgreSQL
 
 - `P1001` or a schema-engine connection error: start PostgreSQL and confirm the host and port (normally `localhost:5432`).

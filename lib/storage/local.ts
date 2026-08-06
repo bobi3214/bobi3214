@@ -13,7 +13,7 @@ const extensions: Record<string, string> = {
   "image/webp": "webp",
 };
 function safePath(key: string) {
-  if (!/^(avatars|covers)\/[a-f0-9-]+\.(jpg|png|webp)$/.test(key))
+  if (!/^(avatars|covers|listings)\/[a-f0-9-]+\.(jpg|png|webp)$/.test(key))
     throw new Error("INVALID_STORAGE_KEY");
   const resolved = path.resolve(uploadRoot, key);
   if (!resolved.startsWith(uploadRoot + path.sep))
@@ -30,12 +30,30 @@ export async function saveProfileImage(kind: "avatar" | "cover", file: File) {
   });
   return key;
 }
+export async function saveListingImage(file: File) {
+  const key = `listings/${randomUUID()}.${extensions[file.type]}`;
+  const target = safePath(key);
+  await mkdir(path.dirname(target), { recursive: true });
+  await writeFile(target, Buffer.from(await file.arrayBuffer()), {
+    flag: "wx",
+  });
+  return key;
+}
 export async function readProfileImage(key: string) {
   return readFile(safePath(key));
 }
 export async function deleteProfileImage(key: string | null | undefined) {
   if (!key || (!key.startsWith("avatars/") && !key.startsWith("covers/")))
     return;
+  try {
+    await unlink(safePath(key));
+  } catch (error) {
+    if (!(error instanceof Error && "code" in error && error.code === "ENOENT"))
+      throw error;
+  }
+}
+export async function deleteListingImage(key: string | null | undefined) {
+  if (!key?.startsWith("listings/")) return;
   try {
     await unlink(safePath(key));
   } catch (error) {

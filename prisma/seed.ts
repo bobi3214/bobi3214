@@ -9,6 +9,8 @@ import {
   HostingStatus,
   LanguageProficiency,
   ListingStatus,
+  ListingType,
+  ListingAvailabilityStatus,
   MessageType,
   NotificationType,
   PrismaClient,
@@ -165,13 +167,32 @@ const amenityNames = [
   "Pet friendly",
   "Wheelchair accessible",
   "Washing machine",
+  "Hot shower",
+  "Drinking water",
+  "Breakfast",
+  "Lunch",
+  "Dinner",
+  "Heating",
+  "Fan",
+  "Solar backup",
+  "Electricity backup",
+  "Balcony",
+  "Garden",
+  "Mountain view",
+  "Lake view",
+  "River view",
+  "Trekking guide available",
+  "Local guide available",
+  "Airport pickup",
+  "Bus pickup",
+  "Bike parking",
 ] as const;
 
 const listings = [
   [
     "seed-listing-1",
     "seed-host-1",
-    "Quiet room near Boudhanath",
+    "Apartment in Kathmandu",
     "Kathmandu",
     "A peaceful family home within walking distance of Boudhanath.",
     27.7215,
@@ -180,16 +201,16 @@ const listings = [
   [
     "seed-listing-2",
     "seed-host-1",
-    "Garden stay in Kirtipur",
-    "Kathmandu",
-    "A traditional Newari house with a small garden and valley views.",
+    "Trekking Lodge in Namche Bazaar",
+    "Namche Bazaar",
+    "A fictional trekking lodge offering a warm common room and mountain hospitality.",
     27.6766,
     85.2775,
   ],
   [
     "seed-listing-3",
     "seed-host-2",
-    "Lakeside family guest room",
+    "Lakeside Guest Room in Pokhara",
     "Pokhara",
     "A bright guest room near Phewa Lake, shared with a welcoming family.",
     28.2096,
@@ -198,31 +219,90 @@ const listings = [
   [
     "seed-listing-4",
     "seed-host-2",
-    "Hillside home above Pokhara",
-    "Pokhara",
-    "A calm hillside home with mountain views and home-cooked meals.",
+    "Mountain View Homestay in Dhampus",
+    "Dhampus",
+    "A calm hillside homestay with mountain views and shared family meals.",
     28.238,
     83.975,
   ],
   [
     "seed-listing-5",
     "seed-host-3",
-    "Heritage courtyard room",
-    "Bhaktapur",
-    "Stay in a restored courtyard home near Bhaktapur Durbar Square.",
+    "Village Homestay in Ghandruk",
+    "Ghandruk",
+    "A village home introducing guests to local food, trails, and everyday life.",
     27.671,
     85.4298,
   ],
   [
     "seed-listing-6",
     "seed-host-3",
-    "Newari home in Thimi",
-    "Bhaktapur",
-    "A comfortable private room and an introduction to Newari food and culture.",
+    "Farm Stay in Bandipur",
+    "Bandipur",
+    "A fictional working farm stay with gardens, local meals, and hill-town walks.",
     27.6805,
     85.3877,
   ],
+  [
+    "seed-listing-7",
+    "seed-host-2",
+    "Family Homestay in Pokhara",
+    "Pokhara",
+    "A family home focused on respectful cultural exchange near Pokhara.",
+    28.2096,
+    83.9588,
+  ],
+  [
+    "seed-listing-8",
+    "seed-host-3",
+    "Eco Lodge in Chitwan",
+    "Chitwan",
+    "A fictional eco lodge near community forests and nature experiences.",
+    27.5291,
+    84.3542,
+  ],
 ] as const;
+
+const listingLocations: Record<
+  string,
+  { province: string; district: string; municipality: string }
+> = {
+  Kathmandu: {
+    province: "Bagmati Province",
+    district: "Kathmandu",
+    municipality: "Kathmandu Metropolitan City",
+  },
+  Pokhara: {
+    province: "Gandaki Province",
+    district: "Kaski",
+    municipality: "Pokhara Metropolitan City",
+  },
+  Dhampus: {
+    province: "Gandaki Province",
+    district: "Kaski",
+    municipality: "Machhapuchchhre Rural Municipality",
+  },
+  Ghandruk: {
+    province: "Gandaki Province",
+    district: "Kaski",
+    municipality: "Annapurna Rural Municipality",
+  },
+  Bandipur: {
+    province: "Gandaki Province",
+    district: "Tanahun",
+    municipality: "Bandipur Rural Municipality",
+  },
+  "Namche Bazaar": {
+    province: "Koshi Province",
+    district: "Solukhumbu",
+    municipality: "Khumbu Pasang Lhamu Rural Municipality",
+  },
+  Chitwan: {
+    province: "Bagmati Province",
+    district: "Chitwan",
+    municipality: "Ratnanagar Municipality",
+  },
+};
 
 async function main() {
   const demoPasswordHash = await hashPassword("AtithiDemo@123");
@@ -490,15 +570,47 @@ async function main() {
       index,
       [id, hostId, title, city, description, latitude, longitude],
     ] of listings.entries()) {
+      const location = listingLocations[city];
+      const slug = `${title
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "")}-${id}`;
+      const type = title.includes("Lodge")
+        ? ListingType.TREKKING_LODGE
+        : title.includes("Farm")
+          ? ListingType.FARM_STAY
+          : title.includes("Apartment")
+            ? ListingType.APARTMENT
+            : title.includes("Guest Room")
+              ? ListingType.GUEST_ROOM
+              : ListingType.HOMESTAY;
       await tx.listing.upsert({
         where: { id },
-        update: { title, description, city, hostId },
+        update: {
+          title,
+          slug,
+          summary: description,
+          description,
+          city,
+          hostId,
+          type,
+          province: location?.province,
+          district: location?.district,
+          municipality: location?.municipality,
+          availabilityStatus: ListingAvailabilityStatus.ACCEPTING_GUESTS,
+        },
         create: {
           id,
           hostId,
           title,
+          slug,
+          summary: description,
+          type,
           description,
           country: "Nepal",
+          province: location?.province,
+          district: location?.district,
+          municipality: location?.municipality,
           city,
           approximateLatitude: latitude,
           approximateLongitude: longitude,
@@ -513,6 +625,10 @@ async function main() {
           publishedAt: new Date(
             `2026-01-${String(index + 2).padStart(2, "0")}T00:00:00.000Z`,
           ),
+          availabilityStatus: ListingAvailabilityStatus.ACCEPTING_GUESTS,
+          firstAidAvailable: true,
+          familyFriendly: true,
+          publicTransportAvailable: true,
         },
       });
       await tx.listingPhoto.upsert({

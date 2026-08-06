@@ -1,0 +1,129 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { ListingGallery } from "@/features/listings/components/listing-gallery";
+import { publicListing } from "@/features/listings/services/listing-service";
+async function load(slug: string) {
+  return publicListing(slug);
+}
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const listing = await load((await params).slug);
+  if (!listing)
+    return {
+      title: "Listing unavailable",
+      robots: { index: false, follow: false },
+    };
+  const description = listing.summary ?? listing.description.slice(0, 155);
+  return {
+    title: listing.title,
+    description,
+    alternates: { canonical: `/listings/${listing.slug}` },
+    openGraph: {
+      title: listing.title,
+      description,
+      images: listing.photos[0]?.url
+        ? [listing.photos[0].url]
+        : ["/og-phase4.png"],
+    },
+    twitter: { card: "summary_large_image", title: listing.title, description },
+  };
+}
+export default async function Page({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const listing = await load((await params).slug);
+  if (!listing) notFound();
+  const location = [listing.city, listing.district, listing.province, "Nepal"]
+    .filter(Boolean)
+    .join(", ");
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Accommodation",
+    name: listing.title,
+    description: listing.summary ?? listing.description,
+    address: {
+      "@type": "PostalAddress",
+      addressLocality: listing.city,
+      addressRegion: listing.province,
+      addressCountry: "NP",
+    },
+    occupancy: {
+      "@type": "QuantitativeValue",
+      maxValue: listing.maximumGuests,
+    },
+  };
+  return (
+    <main className="mx-auto grid max-w-6xl gap-8 px-5 py-10">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
+      <header>
+        <p className="text-primary text-sm font-semibold">
+          {listing.type.replaceAll("_", " ")}
+        </p>
+        <h1 className="font-display text-4xl font-semibold">{listing.title}</h1>
+        <p className="text-muted-foreground mt-2">{location}</p>
+      </header>
+      <ListingGallery title={listing.title} photos={listing.photos} />
+      <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
+        <div className="grid gap-8">
+          <section>
+            <h2 className="font-display text-2xl font-semibold">
+              About this home
+            </h2>
+            <p className="text-muted-foreground mt-3 whitespace-pre-line">
+              {listing.description}
+            </p>
+          </section>
+          <section>
+            <h2 className="font-display text-2xl font-semibold">Amenities</h2>
+            <ul className="mt-3 grid grid-cols-2 gap-2">
+              {listing.amenities.map(({ amenity }) => (
+                <li key={amenity.id}>{amenity.name}</li>
+              ))}
+            </ul>
+          </section>
+          <section>
+            <h2 className="font-display text-2xl font-semibold">House rules</h2>
+            <ul className="mt-3 grid gap-2">
+              {listing.rules.map((rule) => (
+                <li key={rule.id}>{rule.rule}</li>
+              ))}
+            </ul>
+          </section>
+        </div>
+        <aside className="border-border bg-card h-fit rounded-3xl border p-6">
+          <h2 className="font-display text-xl font-semibold">
+            Hosting details
+          </h2>
+          <dl className="mt-4 grid gap-3 text-sm">
+            <div>
+              <dt className="text-muted-foreground">Availability</dt>
+              <dd>{listing.availabilityStatus.replaceAll("_", " ")}</dd>
+            </div>
+            <div>
+              <dt className="text-muted-foreground">Guests</dt>
+              <dd>Up to {listing.maximumGuests}</dd>
+            </div>
+            <div>
+              <dt className="text-muted-foreground">Host</dt>
+              <dd>{listing.host.name ?? "Atithi host"}</dd>
+            </div>
+          </dl>
+          <p className="text-muted-foreground mt-5 text-xs">
+            Exact address and private host notes are shared only in a future
+            approved stay flow.
+          </p>
+        </aside>
+      </div>
+    </main>
+  );
+}

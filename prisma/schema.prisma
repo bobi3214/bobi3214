@@ -29,6 +29,26 @@ enum ListingStatus {
   REJECTED
 }
 
+enum ListingType {
+  FAMILY_HOME
+  HOMESTAY
+  APARTMENT
+  GUEST_ROOM
+  SHARED_ROOM
+  VILLAGE_HOUSE
+  FARM_STAY
+  TREKKING_LODGE
+  ECO_LODGE
+  COMMUNITY_HOMESTAY
+}
+
+enum ListingAvailabilityStatus {
+  ACCEPTING_GUESTS
+  TEMPORARILY_UNAVAILABLE
+  SEASONAL
+  CLOSED
+}
+
 enum BookingStatus {
   PENDING
   APPROVED
@@ -253,10 +273,11 @@ model Profile {
 }
 
 model Language {
-  id       String         @id @default(cuid())
-  name     String         @unique
-  code     String         @unique
+  id       String            @id @default(cuid())
+  name     String            @unique
+  code     String            @unique
   speakers UserLanguage[]
+  listings ListingLanguage[]
 }
 
 model UserLanguage {
@@ -453,38 +474,66 @@ model EmailVerificationToken {
 }
 
 model Listing {
-  id                   String           @id @default(cuid())
-  hostId               String
-  title                String
-  description          String           @db.Text
-  country              String
-  city                 String
-  approximateLatitude  Decimal?         @db.Decimal(9, 6)
-  approximateLongitude Decimal?         @db.Decimal(9, 6)
-  privateAddress       String?
-  capacity             Int
-  maximumGuests        Int
-  bedrooms             Int?
-  beds                 Int?
-  bathrooms            Decimal?         @db.Decimal(3, 1)
-  houseDescription     String?          @db.Text
-  hostPreferences      String?          @db.Text
-  status               ListingStatus    @default(DRAFT)
-  publishedAt          DateTime?
-  createdAt            DateTime         @default(now())
-  updatedAt            DateTime         @updatedAt
-  deletedAt            DateTime?
-  host                 User             @relation("ListingHost", fields: [hostId], references: [id], onDelete: Restrict)
-  photos               ListingPhoto[]
-  amenities            ListingAmenity[]
-  availability         Availability[]
-  rules                ListingRule[]
-  bookings             Booking[]
-  wishlists            Wishlist[]
-  reports              Report[]         @relation("ReportedListing")
+  id                       String                    @id @default(cuid())
+  hostId                   String
+  title                    String
+  slug                     String                    @unique
+  summary                  String?
+  description              String                    @db.Text
+  type                     ListingType               @default(FAMILY_HOME)
+  country                  String                    @default("Nepal")
+  province                 String?
+  district                 String?
+  municipality             String?
+  city                     String
+  generalArea              String?
+  timezone                 String                    @default("Asia/Kathmandu")
+  approximateLatitude      Decimal?                  @db.Decimal(9, 6)
+  approximateLongitude     Decimal?                  @db.Decimal(9, 6)
+  privateAddress           String?
+  capacity                 Int
+  maximumGuests            Int
+  bedrooms                 Int?
+  beds                     Int?
+  bathrooms                Decimal?                  @db.Decimal(3, 1)
+  houseDescription         String?                   @db.Text
+  hostPreferences          String?                   @db.Text
+  nearbyAttractionsSummary String?                   @db.Text
+  transportationInfo       String?                   @db.Text
+  nearestAirport           String?
+  nearestBusStation        String?
+  walkingInstructions      String?                   @db.Text
+  publicTransportAvailable Boolean                   @default(false)
+  pickupAvailable          Boolean                   @default(false)
+  accessibility            String?                   @db.Text
+  emergencyNotes           String?                   @db.Text
+  privateHostNotes         String?                   @db.Text
+  firstAidAvailable        Boolean                   @default(false)
+  fireExtinguisher         Boolean                   @default(false)
+  womenFriendly            Boolean                   @default(false)
+  familyFriendly           Boolean                   @default(false)
+  availabilityStatus       ListingAvailabilityStatus @default(CLOSED)
+  availableFrom            DateTime?                 @db.Date
+  availableUntil           DateTime?                 @db.Date
+  status                   ListingStatus             @default(DRAFT)
+  publishedAt              DateTime?
+  createdAt                DateTime                  @default(now())
+  updatedAt                DateTime                  @updatedAt
+  deletedAt                DateTime?
+  host                     User                      @relation("ListingHost", fields: [hostId], references: [id], onDelete: Restrict)
+  photos                   ListingPhoto[]
+  amenities                ListingAmenity[]
+  languages                ListingLanguage[]
+  nearbyAttractions        NearbyAttraction[]
+  availability             Availability[]
+  rules                    ListingRule[]
+  bookings                 Booking[]
+  wishlists                Wishlist[]
+  reports                  Report[]                  @relation("ReportedListing")
 
   @@index([hostId])
   @@index([city, country])
+  @@index([province, district, city])
   @@index([country])
   @@index([status])
   @@index([publishedAt])
@@ -492,15 +541,38 @@ model Listing {
 }
 
 model ListingPhoto {
-  id        String   @id @default(cuid())
-  listingId String
-  url       String
-  altText   String?
-  sortOrder Int      @default(0)
-  createdAt DateTime @default(now())
-  listing   Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  id         String   @id @default(cuid())
+  listingId  String
+  url        String
+  storageKey String?
+  isCover    Boolean  @default(false)
+  altText    String?
+  sortOrder  Int      @default(0)
+  createdAt  DateTime @default(now())
+  listing    Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
 
   @@unique([listingId, sortOrder])
+  @@index([listingId])
+}
+
+model ListingLanguage {
+  listingId  String
+  languageId String
+  listing    Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  language   Language @relation(fields: [languageId], references: [id], onDelete: Cascade)
+
+  @@id([listingId, languageId])
+  @@index([languageId])
+}
+
+model NearbyAttraction {
+  id        String  @id @default(cuid())
+  listingId String
+  name      String
+  type      String
+  distance  String?
+  listing   Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
   @@index([listingId])
 }
 
