@@ -21,6 +21,7 @@ export async function getCurrentUser() {
       name: true,
       email: true,
       image: true,
+      username: true,
       role: true,
       status: true,
       emailVerified: true,

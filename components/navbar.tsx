@@ -1,7 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { ChevronDown, LayoutDashboard, Menu, Settings, X } from "lucide-react";
+import {
+  ChevronDown,
+  LayoutDashboard,
+  Menu,
+  Settings,
+  UserRound,
+  X,
+} from "lucide-react";
 import { useState } from "react";
 import { Logo } from "@/components/logo";
 import { LogoutButton } from "@/components/logout-button";
@@ -15,7 +22,11 @@ const links = [
   { href: "/become-a-host", label: "Become a host" },
   { href: "/help", label: "Help" },
 ];
-export function Navbar({ user }: { user?: { name?: string | null } | null }) {
+export function Navbar({
+  user,
+}: {
+  user?: { name?: string | null; username?: string | null } | null;
+}) {
   const [open, setOpen] = useState(false);
   const initials =
     user?.name
@@ -63,6 +74,20 @@ export function Navbar({ user }: { user?: { name?: string | null } | null }) {
                   <ChevronDown className="size-3.5 transition-transform group-open:rotate-180" />
                 </summary>
                 <div className="border-border bg-card absolute right-0 mt-2 w-48 rounded-2xl border p-2 shadow-xl">
+                  {user.username && (
+                    <Link
+                      href={`/u/${user.username}`}
+                      className="hover:bg-muted flex items-center gap-2 rounded-xl px-3 py-2 text-sm"
+                    >
+                      <UserRound className="size-4" /> View public profile
+                    </Link>
+                  )}
+                  <Link
+                    href="/profile/edit"
+                    className="hover:bg-muted flex items-center gap-2 rounded-xl px-3 py-2 text-sm"
+                  >
+                    <Settings className="size-4" /> Edit profile
+                  </Link>
                   <Link
                     href="/dashboard"
                     className="hover:bg-muted flex items-center gap-2 rounded-xl px-3 py-2 text-sm"
@@ -144,6 +169,22 @@ export function Navbar({ user }: { user?: { name?: string | null } | null }) {
                   className={cn(buttonVariants(), "mt-2")}
                 >
                   Dashboard
+                </Link>
+                {user.username && (
+                  <Link
+                    href={`/u/${user.username}`}
+                    onClick={() => setOpen(false)}
+                    className="hover:bg-muted rounded-xl px-3 py-3 font-medium"
+                  >
+                    View public profile
+                  </Link>
+                )}
+                <Link
+                  href="/profile/edit"
+                  onClick={() => setOpen(false)}
+                  className="hover:bg-muted rounded-xl px-3 py-3 font-medium"
+                >
+                  Edit profile
                 </Link>
                 <LogoutButton />
               </>

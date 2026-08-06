@@ -1,5 +1,7 @@
 # Atithi
 
+Phase 5 adds privacy-aware public and private user profiles to the existing foundation, database, authentication, and marketing experience.
+
 Atithi is a hospitality exchange platform for travelers and hosts. Phases 1–4 provide the application foundation, PostgreSQL data model, authentication and authorization, and a complete public marketing website.
 
 ## Requirements
@@ -101,6 +103,12 @@ npm run build
 Phase 4 includes responsive pages for the landing experience, About, Features, Become a Host, Help Center, Privacy, Terms, and Contact. Shared marketing components provide page banners, calls to action, feature and testimonial cards, demonstration statistics, accessible FAQ disclosures, a static search preview, and locally validated newsletter/contact previews.
 
 Every public page has a descriptive title, canonical URL, and sitemap entry. Open Graph and Twitter metadata use an original Atithi social card, while protected application routes explicitly opt out of indexing. Semantic landmarks, keyboard focus states, reduced-motion support, form labels, disclosure controls, image alternatives, responsive navigation, and light/dark themes support accessibility across screen sizes.
+
+## User profiles
+
+Private profile management lives at `/profile`, with general editing, normalized languages and interests, travel/host preferences, availability, privacy controls, local avatar/cover uploads, and deterministic completion guidance. Public profiles live at `/u/[username]`; server-side projection enforces account status and field visibility. Host-only mutations require the trusted `HOST` or `ADMIN` role.
+
+Local image storage defaults to `uploads` with 5 MB avatar and 10 MB cover limits. Optional server-only variables are `UPLOAD_DIR`, `MAX_AVATAR_SIZE_MB`, and `MAX_COVER_SIZE_MB`. See [profile architecture](docs/profile-system.md), [upload design](docs/file-uploads.md), and [privacy model](docs/privacy-model.md).
 
 ## Troubleshooting PostgreSQL
 

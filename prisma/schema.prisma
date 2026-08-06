@@ -108,6 +108,26 @@ enum HostingStatus {
   ACCEPTING_GUESTS
 }
 
+enum ProfileVisibility {
+  PUBLIC
+  MEMBERS_ONLY
+  PRIVATE
+}
+
+enum LanguageProficiency {
+  BASIC
+  CONVERSATIONAL
+  FLUENT
+  NATIVE
+}
+
+enum ProfileAvailability {
+  AVAILABLE
+  MAYBE
+  NOT_AVAILABLE
+  TRAVELING
+}
+
 enum AvailabilityType {
   AVAILABLE
   UNAVAILABLE
@@ -163,8 +183,8 @@ model User {
 }
 
 model Profile {
-  id               String            @id @default(cuid())
-  userId           String            @unique
+  id               String              @id @default(cuid())
+  userId           String              @unique
   bio              String?
   profilePhoto     String?
   coverPhoto       String?
@@ -172,22 +192,28 @@ model Profile {
   occupation       String?
   education        String?
   gender           Gender?
-  birthDate        DateTime?         @db.Date
+  birthDate        DateTime?           @db.Date
   country          String?
   city             String?
+  timezone         String?
+  website          String?
   privateAddress   String?
-  privateLatitude  Decimal?          @db.Decimal(9, 6)
-  privateLongitude Decimal?          @db.Decimal(9, 6)
-  hostingStatus    HostingStatus     @default(NOT_HOSTING)
+  privateLatitude  Decimal?            @db.Decimal(9, 6)
+  privateLongitude Decimal?            @db.Decimal(9, 6)
+  hostingStatus    HostingStatus       @default(NOT_HOSTING)
+  availability     ProfileAvailability @default(NOT_AVAILABLE)
   availabilityNote String?
-  createdAt        DateTime          @default(now())
-  updatedAt        DateTime          @updatedAt
-  user             User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  availableFrom    DateTime?           @db.Date
+  availableUntil   DateTime?           @db.Date
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+  user             User                @relation(fields: [userId], references: [id], onDelete: Cascade)
   languages        UserLanguage[]
   interests        UserInterest[]
   socialLinks      SocialLink[]
   travelPreference TravelPreference?
   hostPreference   HostPreference?
+  privacy          ProfilePrivacy?
 
   @@index([city, country])
   @@index([country])
@@ -203,9 +229,10 @@ model Language {
 model UserLanguage {
   profileId   String
   languageId  String
-  proficiency String?
-  profile     Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
-  language    Language @relation(fields: [languageId], references: [id], onDelete: Cascade)
+  proficiency LanguageProficiency @default(CONVERSATIONAL)
+  isNative    Boolean             @default(false)
+  profile     Profile             @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  language    Language            @relation(fields: [languageId], references: [id], onDelete: Cascade)
 
   @@id([profileId, languageId])
   @@index([languageId])
@@ -229,12 +256,13 @@ model UserInterest {
 }
 
 model SocialLink {
-  id        String   @id @default(cuid())
-  profileId String
-  platform  String
-  url       String
-  createdAt DateTime @default(now())
-  profile   Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  id         String            @id @default(cuid())
+  profileId  String
+  platform   String
+  url        String
+  visibility ProfileVisibility @default(PUBLIC)
+  createdAt  DateTime          @default(now())
+  profile    Profile           @relation(fields: [profileId], references: [id], onDelete: Cascade)
 
   @@unique([profileId, platform])
 }
@@ -246,19 +274,59 @@ model TravelPreference {
   travelStyle           String?
   dietaryNeeds          String?
   accessibilityNeeds    String?
+  tripPace              String?
+  preferredActivities   String?
+  smokingPreference     String?
+  drinkingPreference    String?
+  petComfort            String?
+  communicationStyle    String?
+  travelCompanions      String?
+  maximumStayDays       Int?
+  notes                 String?
   profile               Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
 }
 
 model HostPreference {
-  id              String  @id @default(cuid())
-  profileId       String  @unique
-  acceptsChildren Boolean @default(true)
-  acceptsPets     Boolean @default(false)
-  acceptsSmokers  Boolean @default(false)
-  preferredGuests String?
-  minimumStay     Int?
-  maximumStay     Int?
-  profile         Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  id                    String  @id @default(cuid())
+  profileId             String  @unique
+  acceptsChildren       Boolean @default(true)
+  acceptsPets           Boolean @default(false)
+  acceptsSmokers        Boolean @default(false)
+  preferredGuests       String?
+  minimumStay           Int?
+  maximumStay           Int?
+  minimumNoticeDays     Int?
+  preferredGuestCount   Int?
+  drinkingRules         String?
+  petRules              String?
+  accessibilityDetails  String?
+  guestGenderPreference String?
+  houseRules            String?
+  notes                 String?
+  profile               Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+}
+
+model ProfilePrivacy {
+  id                 String            @id @default(cuid())
+  profileId          String            @unique
+  discoverability    ProfileVisibility @default(PUBLIC)
+  fullName           ProfileVisibility @default(PUBLIC)
+  city               ProfileVisibility @default(PUBLIC)
+  country            ProfileVisibility @default(PUBLIC)
+  age                ProfileVisibility @default(PRIVATE)
+  phone              ProfileVisibility @default(PRIVATE)
+  occupation         ProfileVisibility @default(PUBLIC)
+  education          ProfileVisibility @default(PUBLIC)
+  lastActive         ProfileVisibility @default(MEMBERS_ONLY)
+  languages          ProfileVisibility @default(PUBLIC)
+  interests          ProfileVisibility @default(PUBLIC)
+  socialLinks        ProfileVisibility @default(PUBLIC)
+  travelPreferences  ProfileVisibility @default(MEMBERS_ONLY)
+  hostingPreferences ProfileVisibility @default(PUBLIC)
+  availability       ProfileVisibility @default(PUBLIC)
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+  profile            Profile           @relation(fields: [profileId], references: [id], onDelete: Cascade)
 }
 
 model Account {

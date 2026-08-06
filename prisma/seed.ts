@@ -7,6 +7,7 @@ import {
   BookingStatus,
   Gender,
   HostingStatus,
+  LanguageProficiency,
   ListingStatus,
   MessageType,
   NotificationType,
@@ -239,7 +240,7 @@ async function main() {
                 role === UserRole.HOST
                   ? HostingStatus.ACCEPTING_GUESTS
                   : HostingStatus.NOT_HOSTING,
-              profilePhoto: `/placeholders/profiles/${username}.jpg`,
+              profilePhoto: null,
             },
           },
         },
@@ -250,6 +251,11 @@ async function main() {
       ["seed-lang-ne", "Nepali", "ne"],
       ["seed-lang-en", "English", "en"],
       ["seed-lang-new", "Nepal Bhasa", "new"],
+      ["seed-lang-hi", "Hindi", "hi"],
+      ["seed-lang-mai", "Maithili", "mai"],
+      ["seed-lang-bho", "Bhojpuri", "bho"],
+      ["seed-lang-es", "Spanish", "es"],
+      ["seed-lang-fr", "French", "fr"],
     ] as const;
     for (const [id, name, code] of languages) {
       await tx.language.upsert({
@@ -264,6 +270,18 @@ async function main() {
       ["seed-interest-food", "Local food", "local-food"],
       ["seed-interest-culture", "Culture", "culture"],
       ["seed-interest-photo", "Photography", "photography"],
+      ["seed-interest-travel", "Travel", "travel"],
+      ["seed-interest-trekking", "Trekking", "trekking"],
+      ["seed-interest-music", "Music", "music"],
+      ["seed-interest-tech", "Technology", "technology"],
+      ["seed-interest-volunteering", "Volunteering", "volunteering"],
+      ["seed-interest-sports", "Sports", "sports"],
+      ["seed-interest-books", "Books", "books"],
+      ["seed-interest-movies", "Movies", "movies"],
+      ["seed-interest-nature", "Nature", "nature"],
+      ["seed-interest-languages", "Languages", "languages"],
+      ["seed-interest-meditation", "Meditation", "meditation"],
+      ["seed-interest-adventure", "Adventure", "adventure"],
     ] as const;
     for (const [id, name, slug] of interests) {
       await tx.interest.upsert({
@@ -273,9 +291,13 @@ async function main() {
       });
     }
 
+    await tx.profile.updateMany({
+      where: { profilePhoto: { startsWith: "/placeholders/profiles/" } },
+      data: { profilePhoto: null },
+    });
     const profiles = await tx.profile.findMany({
       where: { userId: { startsWith: "seed-" } },
-      select: { id: true },
+      select: { id: true, userId: true },
     });
     for (const profile of profiles) {
       await tx.userLanguage.upsert({
@@ -285,11 +307,12 @@ async function main() {
             languageId: "seed-lang-ne",
           },
         },
-        update: { proficiency: "Native or fluent" },
+        update: { proficiency: LanguageProficiency.NATIVE, isNative: true },
         create: {
           profileId: profile.id,
           languageId: "seed-lang-ne",
-          proficiency: "Native or fluent",
+          proficiency: LanguageProficiency.NATIVE,
+          isNative: true,
         },
       });
       await tx.userLanguage.upsert({
@@ -299,11 +322,11 @@ async function main() {
             languageId: "seed-lang-en",
           },
         },
-        update: { proficiency: "Conversational" },
+        update: { proficiency: LanguageProficiency.CONVERSATIONAL },
         create: {
           profileId: profile.id,
           languageId: "seed-lang-en",
-          proficiency: "Conversational",
+          proficiency: LanguageProficiency.CONVERSATIONAL,
         },
       });
       await tx.userInterest.upsert({
@@ -315,6 +338,50 @@ async function main() {
         },
         update: {},
         create: { profileId: profile.id, interestId: "seed-interest-culture" },
+      });
+      await tx.profilePrivacy.upsert({
+        where: { profileId: profile.id },
+        update: {},
+        create: { profileId: profile.id },
+      });
+      await tx.travelPreference.upsert({
+        where: { profileId: profile.id },
+        update: {},
+        create: {
+          profileId: profile.id,
+          preferredDestinations: "Himalayan towns and South Asia",
+          travelStyle: "Community-focused and unhurried",
+          tripPace: "Slow",
+          preferredActivities: "Local food, walking, and cultural exchange",
+          communicationStyle: "Clear and friendly",
+          maximumStayDays: 14,
+        },
+      });
+      if (profile.userId.includes("host")) {
+        await tx.hostPreference.upsert({
+          where: { profileId: profile.id },
+          update: {},
+          create: {
+            profileId: profile.id,
+            preferredGuestCount: 2,
+            minimumNoticeDays: 3,
+            maximumStay: 7,
+            preferredGuests: "Respectful travelers interested in local life",
+            houseRules:
+              "Communicate plans, respect shared spaces, and keep quiet after 10 PM.",
+          },
+        });
+      }
+      await tx.socialLink.upsert({
+        where: {
+          profileId_platform: { profileId: profile.id, platform: "WEBSITE" },
+        },
+        update: { url: "https://example.com/atithi-member" },
+        create: {
+          profileId: profile.id,
+          platform: "WEBSITE",
+          url: "https://example.com/atithi-member",
+        },
       });
     }
 

@@ -53,6 +53,7 @@ const providers = [
         name: user.name,
         email: user.email,
         image: user.image,
+        username: user.username,
         role: user.role,
         status: user.status,
         sessionVersion: user.sessionVersion,
@@ -115,6 +116,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         token.role = user.role ?? UserRole.TRAVELER;
         token.status = user.status ?? UserStatus.PENDING_VERIFICATION;
         token.sessionVersion = user.sessionVersion ?? 0;
+        token.username = user.username ?? null;
       } else if (typeof token.id === "string") {
         const current = await prisma.user.findUnique({
           where: { id: token.id },
@@ -123,6 +125,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             status: true,
             deletedAt: true,
             sessionVersion: true,
+            username: true,
           },
         });
         if (
@@ -134,6 +137,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         } else {
           token.role = current.role;
           token.status = current.status;
+          token.username = current.username;
         }
       }
       return token;
@@ -142,6 +146,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       if (typeof token.id === "string") session.user.id = token.id;
       if (isUserRole(token.role)) session.user.role = token.role;
       if (isUserStatus(token.status)) session.user.status = token.status;
+      session.user.username =
+        typeof token.username === "string" ? token.username : null;
       return session;
     },
   },
@@ -153,7 +159,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           role: UserRole.TRAVELER,
           status: UserStatus.ACTIVE,
           emailVerified: new Date(),
-          profile: { create: {} },
+          profile: { create: { privacy: { create: {} } } },
         },
       });
     },
