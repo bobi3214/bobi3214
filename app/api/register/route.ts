@@ -48,7 +48,7 @@ export async function POST(request: Request) {
         passwordHash: await hashPassword(password),
         role: UserRole.TRAVELER,
         status: UserStatus.PENDING_VERIFICATION,
-        profile: { create: {} },
+        profile: { create: { privacy: { create: {} } } },
       },
       select: { id: true, name: true, email: true },
     });

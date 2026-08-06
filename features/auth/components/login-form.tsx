@@ -3,6 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { signIn } from "next-auth/react";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
@@ -11,7 +12,8 @@ import { AuthInput } from "./auth-input";
 import { PasswordInput } from "./password-input";
 
 type Values = z.input<typeof loginSchema>;
-export function LoginForm({ callbackUrl }: { callbackUrl: string }) {
+export function LoginForm() {
+  const router = useRouter();
   const [message, setMessage] = useState("");
   const {
     register,
@@ -25,11 +27,18 @@ export function LoginForm({ callbackUrl }: { callbackUrl: string }) {
       password: values.password,
       redirect: false,
     });
-    if (result?.error)
-      setMessage(
-        "Invalid email or password, or the account is not yet verified.",
-      );
-    else window.location.assign(callbackUrl);
+    if (process.env.NODE_ENV === "development")
+      console.info("[auth][credentials][client]", {
+        ok: result?.ok ?? false,
+        error: result?.error ?? null,
+        status: result?.status ?? null,
+      });
+    if (!result || result.error || !result.ok) {
+      setMessage("Invalid email or password, or this account cannot sign in.");
+      return;
+    }
+    router.push("/dashboard");
+    router.refresh();
   };
   return (
     <form className="space-y-4" onSubmit={handleSubmit(submit)}>

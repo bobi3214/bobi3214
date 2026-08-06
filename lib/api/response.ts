@@ -8,12 +8,16 @@ export function apiError(
   code: string,
   message: string,
   status: number,
-  details?: unknown,
+  fieldErrors?: unknown,
 ) {
   return NextResponse.json(
     {
       success: false,
-      error: { code, message, ...(details === undefined ? {} : { details }) },
+      error: {
+        code,
+        message,
+        ...(fieldErrors === undefined ? {} : { fieldErrors }),
+      },
     },
     { status },
   );

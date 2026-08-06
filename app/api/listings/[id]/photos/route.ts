@@ -1,32 +1,36 @@
 import { apiError, apiSuccess } from "@/lib/api/response";
 import { prisma } from "@/lib/database/prisma";
-import { saveListingImage } from "@/lib/storage/local";
+import { deleteListingImage, saveListingImage } from "@/lib/storage/local";
 import { validateListingImage } from "@/features/listings/services/uploads";
 import {
   canManageListing,
-  getListingManager,
+  getListingManagerAccess,
 } from "@/features/listings/services/authorization";
 export async function POST(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const actor = await getListingManager();
-  if (!actor) return apiError("FORBIDDEN", "Host access required", 403);
+  const access = await getListingManagerAccess();
+  if (access.kind === "unauthenticated")
+    return apiError("UNAUTHORIZED", "Authentication required", 401);
+  if (access.kind === "forbidden")
+    return apiError("FORBIDDEN", "Host access required", 403);
   const id = (await params).id;
   const listing = await prisma.listing.findFirst({
     where: { id, deletedAt: null },
     select: { hostId: true, _count: { select: { photos: true } } },
   });
-  if (!listing || !canManageListing(actor, listing.hostId))
-    return apiError("FORBIDDEN", "You cannot manage this listing", 403);
+  if (!listing || !canManageListing(access.user, listing.hostId))
+    return apiError("NOT_FOUND", "Listing unavailable", 404);
   if (listing._count.photos >= 20)
     return apiError("PHOTO_LIMIT", "A listing may have up to 20 photos", 422);
   const file = (await request.formData()).get("file");
   if (!(file instanceof File))
     return apiError("FILE_REQUIRED", "Choose an image", 400);
+  let key: string | null = null;
   try {
     await validateListingImage(file);
-    const key = await saveListingImage(file);
+    key = await saveListingImage(file);
     return apiSuccess(
       await prisma.listingPhoto.create({
         data: {
@@ -41,6 +45,7 @@ export async function POST(
       201,
     );
   } catch (error) {
+    await deleteListingImage(key);
     const code = error instanceof Error ? error.message : "UPLOAD_FAILED";
     return apiError(
       code,
@@ -54,15 +59,18 @@ export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const actor = await getListingManager();
-  if (!actor) return apiError("FORBIDDEN", "Host access required", 403);
+  const access = await getListingManagerAccess();
+  if (access.kind === "unauthenticated")
+    return apiError("UNAUTHORIZED", "Authentication required", 401);
+  if (access.kind === "forbidden")
+    return apiError("FORBIDDEN", "Host access required", 403);
   const id = (await params).id;
   const listing = await prisma.listing.findFirst({
     where: { id, deletedAt: null },
     select: { hostId: true, photos: { select: { id: true } } },
   });
-  if (!listing || !canManageListing(actor, listing.hostId))
-    return apiError("FORBIDDEN", "You cannot manage this listing", 403);
+  if (!listing || !canManageListing(access.user, listing.hostId))
+    return apiError("NOT_FOUND", "Listing unavailable", 404);
   const body = (await request.json().catch(() => null)) as {
     photoIds?: unknown;
     coverId?: unknown;

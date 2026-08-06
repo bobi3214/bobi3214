@@ -21,6 +21,9 @@ export async function sendMail(mail: Mail) {
     port: serverEnv.SMTP_PORT,
     secure: serverEnv.SMTP_PORT === 465,
     auth: { user: serverEnv.SMTP_USER, pass: serverEnv.SMTP_PASSWORD },
+    connectionTimeout: 10_000,
+    greetingTimeout: 10_000,
+    socketTimeout: 15_000,
   });
   await transporter.sendMail({ from: serverEnv.EMAIL_FROM, ...mail });
   return { delivered: true, developmentFallback: false };

@@ -24,6 +24,14 @@ const serverSchema = z
     AUTH_SECRET: z
       .string()
       .min(32, "AUTH_SECRET must be at least 32 characters"),
+    AUTH_URL: z.string().url("AUTH_URL must be a valid URL"),
+    NEXT_PUBLIC_APP_URL: z
+      .string()
+      .url("NEXT_PUBLIC_APP_URL must be a valid URL"),
+    AUTH_TRUST_HOST: z
+      .enum(["true", "false"])
+      .default("true")
+      .transform((value) => value === "true"),
     AUTH_GOOGLE_ID: z.string().min(1).optional(),
     AUTH_GOOGLE_SECRET: z.string().min(1).optional(),
     EMAIL_FROM: z.string().min(1).default("Atithi <no-reply@example.com>"),
@@ -58,6 +66,9 @@ export const serverEnv = serverSchema.parse({
   DATABASE_URL: process.env.DATABASE_URL,
   DIRECT_URL: process.env.DIRECT_URL,
   AUTH_SECRET: process.env.AUTH_SECRET,
+  AUTH_URL: process.env.AUTH_URL,
+  NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
+  AUTH_TRUST_HOST: process.env.AUTH_TRUST_HOST,
   AUTH_GOOGLE_ID: process.env.AUTH_GOOGLE_ID || undefined,
   AUTH_GOOGLE_SECRET: process.env.AUTH_GOOGLE_SECRET || undefined,
   EMAIL_FROM: process.env.EMAIL_FROM,

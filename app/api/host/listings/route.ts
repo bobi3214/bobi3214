@@ -1,10 +1,14 @@
 import { apiError, apiSuccess } from "@/lib/api/response";
 import { prisma } from "@/lib/database/prisma";
 import { UserRole } from "@/generated/prisma/enums";
-import { getListingManager } from "@/features/listings/services/authorization";
+import { getListingManagerAccess } from "@/features/listings/services/authorization";
 export async function GET() {
-  const actor = await getListingManager();
-  if (!actor) return apiError("FORBIDDEN", "Host access required", 403);
+  const access = await getListingManagerAccess();
+  if (access.kind === "unauthenticated")
+    return apiError("UNAUTHORIZED", "Authentication required", 401);
+  if (access.kind === "forbidden")
+    return apiError("FORBIDDEN", "Host access required", 403);
+  const actor = access.user;
   return apiSuccess(
     await prisma.listing.findMany({
       where: {

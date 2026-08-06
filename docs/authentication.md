@@ -1,5 +1,7 @@
 # Authentication architecture
 
+The verified development origin is `http://localhost:3003`; Google OAuth uses `http://localhost:3003/api/auth/callback/google`. Automatic email account linking remains disabled. A credentials account sharing a Google email must authenticate and verify first, then connect Google from settings.
+
 Atithi Phase 3 uses Auth.js v5 with the Prisma adapter and JWT sessions. `auth.ts` owns database-backed providers and callbacks; `auth.config.ts` contains the edge-safe base configuration used by `middleware.ts`. Credentials, Google OAuth, registration, email verification, recovery, and authorization all reuse the Phase 2 user and token models.
 
 ## Credentials and registration

@@ -1,5 +1,7 @@
 # Authentication security
 
+Environment examples contain placeholders only. Diagnostics never contain passwords, hashes, cookies, JWTs, OAuth tokens, SMTP credentials, or secrets. Listing ownership is checked against the database and session on every mutation; cross-host resources return an unavailable response.
+
 ## Secrets, passwords, and tokens
 
 Passwords use bcrypt with cost 12 and are never logged or returned. Verification and reset tokens use 32 cryptographically random bytes; PostgreSQL stores only deterministic SHA-256 hashes because the raw high-entropy token is needed solely for link lookup. SMTP, OAuth, Auth.js, and database secrets remain server-only. Generate `AUTH_SECRET` with `npx auth secret` and never commit `.env.local`.

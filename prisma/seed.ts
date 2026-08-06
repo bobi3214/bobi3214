@@ -452,7 +452,12 @@ async function main() {
       data: { profilePhoto: null },
     });
     const profiles = await tx.profile.findMany({
-      where: { userId: { startsWith: "seed-" } },
+      where: {
+        userId: {
+          startsWith: "seed-",
+          not: "seed-incomplete-profile",
+        },
+      },
       select: { id: true, userId: true },
     });
     for (const profile of profiles) {
@@ -553,6 +558,28 @@ async function main() {
       });
     }
 
+    await tx.user.upsert({
+      where: { id: "seed-incomplete-profile" },
+      update: {
+        email: "new-member@atithi.test",
+        name: "New Atithi Member",
+        username: "new-atithi-member",
+        role: UserRole.TRAVELER,
+        status: UserStatus.ACTIVE,
+        emailVerified: new Date("2026-01-01T00:00:00.000Z"),
+      },
+      create: {
+        id: "seed-incomplete-profile",
+        email: "new-member@atithi.test",
+        name: "New Atithi Member",
+        username: "new-atithi-member",
+        role: UserRole.TRAVELER,
+        status: UserStatus.ACTIVE,
+        emailVerified: new Date("2026-01-01T00:00:00.000Z"),
+        profile: { create: { privacy: { create: {} } } },
+      },
+    });
+
     for (const name of amenityNames) {
       const slug = name.toLowerCase().replaceAll(" ", "-");
       await tx.amenity.upsert({
@@ -565,6 +592,9 @@ async function main() {
     const amenities = await tx.amenity.findMany({
       orderBy: { slug: "asc" },
       take: 5,
+    });
+    await tx.listingPhoto.deleteMany({
+      where: { url: { startsWith: "/placeholders/listings/" } },
     });
     for (const [
       index,
@@ -633,12 +663,17 @@ async function main() {
       });
       await tx.listingPhoto.upsert({
         where: { listingId_sortOrder: { listingId: id, sortOrder: 0 } },
-        update: { url: `/placeholders/listings/${id}.jpg`, altText: title },
+        update: {
+          url: "/og-phase4.png",
+          altText: `${title} demonstration cover`,
+          isCover: true,
+        },
         create: {
           listingId: id,
-          url: `/placeholders/listings/${id}.jpg`,
-          altText: title,
+          url: "/og-phase4.png",
+          altText: `${title} demonstration cover`,
           sortOrder: 0,
+          isCover: true,
         },
       });
       for (const amenity of amenities.slice(0, 3 + (index % 3))) {
@@ -650,6 +685,39 @@ async function main() {
           create: { listingId: id, amenityId: amenity.id },
         });
       }
+      for (const languageId of ["seed-lang-ne", "seed-lang-en"]) {
+        await tx.listingLanguage.upsert({
+          where: { listingId_languageId: { listingId: id, languageId } },
+          update: {},
+          create: { listingId: id, languageId },
+        });
+      }
+      const rules = [
+        "Respect shared family spaces and local customs.",
+        "Communicate arrival plans before traveling to the home.",
+      ];
+      for (const [sortOrder, rule] of rules.entries()) {
+        await tx.listingRule.upsert({
+          where: { listingId_sortOrder: { listingId: id, sortOrder } },
+          update: { rule },
+          create: { listingId: id, sortOrder, rule },
+        });
+      }
+      await tx.nearbyAttraction.upsert({
+        where: { id: `${id}-attraction` },
+        update: {
+          name: `${city} local cultural area`,
+          type: "Cultural site",
+          distance: "Nearby",
+        },
+        create: {
+          id: `${id}-attraction`,
+          listingId: id,
+          name: `${city} local cultural area`,
+          type: "Cultural site",
+          distance: "Nearby",
+        },
+      });
       await tx.availability.upsert({
         where: { id: `${id}-availability` },
         update: {

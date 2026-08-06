@@ -6,7 +6,7 @@ import {
   listingSchema,
 } from "@/features/listings/schemas/listing";
 import { createListing } from "@/features/listings/services/listing-service";
-import { getListingManager } from "@/features/listings/services/authorization";
+import { getListingManagerAccess } from "@/features/listings/services/authorization";
 
 export async function GET(request: Request) {
   const url = new URL(request.url);
@@ -64,8 +64,10 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const actor = await getListingManager();
-  if (!actor)
+  const access = await getListingManagerAccess();
+  if (access.kind === "unauthenticated")
+    return apiError("UNAUTHORIZED", "Authentication required", 401);
+  if (access.kind === "forbidden")
     return apiError("FORBIDDEN", "A verified host account is required", 403);
   const parsed = listingSchema.safeParse(
     await request.json().catch(() => null),
@@ -78,7 +80,7 @@ export async function POST(request: Request) {
       parsed.error.flatten(),
     );
   try {
-    return apiSuccess(await createListing(actor.id, parsed.data), 201);
+    return apiSuccess(await createListing(access.user.id, parsed.data), 201);
   } catch {
     return apiError("CREATE_FAILED", "Listing could not be created", 500);
   }

@@ -3,21 +3,24 @@ import { prisma } from "@/lib/database/prisma";
 import { availabilitySchema } from "@/features/listings/schemas/listing";
 import {
   canManageListing,
-  getListingManager,
+  getListingManagerAccess,
 } from "@/features/listings/services/authorization";
 export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const actor = await getListingManager();
-  if (!actor) return apiError("FORBIDDEN", "Host access required", 403);
+  const access = await getListingManagerAccess();
+  if (access.kind === "unauthenticated")
+    return apiError("UNAUTHORIZED", "Authentication required", 401);
+  if (access.kind === "forbidden")
+    return apiError("FORBIDDEN", "Host access required", 403);
   const id = (await params).id;
   const listing = await prisma.listing.findFirst({
     where: { id, deletedAt: null },
     select: { hostId: true },
   });
-  if (!listing || !canManageListing(actor, listing.hostId))
-    return apiError("FORBIDDEN", "You cannot manage this listing", 403);
+  if (!listing || !canManageListing(access.user, listing.hostId))
+    return apiError("NOT_FOUND", "Listing unavailable", 404);
   const parsed = availabilitySchema.safeParse(
     await request.json().catch(() => null),
   );

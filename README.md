@@ -98,6 +98,8 @@ npm run format:check
 npm run build
 ```
 
+See [backend verification](docs/backend-verification.md) for the complete Phases 1–6 request flow, persistence boundaries, authorization behavior, and manual audit procedure.
+
 ## Public marketing website
 
 Phase 4 includes responsive pages for the landing experience, About, Features, Become a Host, Help Center, Privacy, Terms, and Contact. Shared marketing components provide page banners, calls to action, feature and testimonial cards, demonstration statistics, accessible FAQ disclosures, a static search preview, and locally validated newsletter/contact previews.

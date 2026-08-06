@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { NEPAL_PROVINCES } from "@/features/profiles/constants/profile";
+import { listingSchema } from "@/features/listings/schemas/listing";
 const input = "border-input bg-background rounded-xl border px-3 py-2.5";
 const defaults = {
   title: "",
@@ -60,11 +61,19 @@ export function ListingForm({
     setValue((current) => ({ ...current, [key]: next }));
   async function submit(event: React.FormEvent) {
     event.preventDefault();
+    const parsed = listingSchema.safeParse(value);
+    if (!parsed.success) {
+      setMessage(
+        parsed.error.issues[0]?.message ??
+          "Please correct the listing details.",
+      );
+      return;
+    }
     setMessage("Saving…");
     try {
       const response = listingId
-        ? await axios.patch(`/api/listings/${listingId}`, value)
-        : await axios.post("/api/listings", value);
+        ? await axios.patch(`/api/listings/${listingId}`, parsed.data)
+        : await axios.post("/api/listings", parsed.data);
       const id = response.data.data.id;
       setMessage("Listing saved.");
       router.push(`/host/listings/${id}`);

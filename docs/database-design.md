@@ -1,5 +1,7 @@
 # Database design
 
+PostgreSQL is the sole application database. Runtime code uses the Prisma singleton in `lib/database/prisma.ts`; migration tooling uses `DIRECT_URL`. Migration history is authoritative and seed operations use deterministic IDs or unique-key upserts.
+
 Atithi Phase 2 uses PostgreSQL and Prisma 7. The schema is normalized around users, profiles, host listings, availability, bookings, conversations, reviews, safety, and administration. All IDs use deterministic CUID-compatible strings at the Prisma layer, and mutable records use `createdAt` and `updatedAt` timestamps where appropriate.
 
 ## Model overview and major relations

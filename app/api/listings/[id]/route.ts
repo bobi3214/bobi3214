@@ -3,7 +3,7 @@ import { prisma } from "@/lib/database/prisma";
 import { listingSchema } from "@/features/listings/schemas/listing";
 import {
   canManageListing,
-  getListingManager,
+  getListingManagerAccess,
 } from "@/features/listings/services/authorization";
 import { updateListing } from "@/features/listings/services/listing-service";
 import { publicListing } from "@/features/listings/services/listing-service";
@@ -19,23 +19,27 @@ export async function GET(
 }
 
 async function owned(id: string) {
-  const actor = await getListingManager();
-  if (!actor) return null;
+  const access = await getListingManagerAccess();
+  if (access.kind !== "allowed") return access;
   const listing = await prisma.listing.findFirst({
     where: { id, deletedAt: null },
     select: { id: true, hostId: true },
   });
-  return listing && canManageListing(actor, listing.hostId)
-    ? { actor, listing }
-    : null;
+  return listing && canManageListing(access.user, listing.hostId)
+    ? { kind: "allowed" as const, listing }
+    : { kind: "unavailable" as const };
 }
 export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
   const access = await owned((await params).id);
-  if (!access)
-    return apiError("FORBIDDEN", "You cannot manage this listing", 403);
+  if (access.kind === "unauthenticated")
+    return apiError("UNAUTHORIZED", "Authentication required", 401);
+  if (access.kind === "forbidden")
+    return apiError("FORBIDDEN", "Host access required", 403);
+  if (access.kind === "unavailable")
+    return apiError("NOT_FOUND", "Listing unavailable", 404);
   const parsed = listingSchema.safeParse(
     await request.json().catch(() => null),
   );
@@ -57,8 +61,12 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> },
 ) {
   const access = await owned((await params).id);
-  if (!access)
-    return apiError("FORBIDDEN", "You cannot manage this listing", 403);
+  if (access.kind === "unauthenticated")
+    return apiError("UNAUTHORIZED", "Authentication required", 401);
+  if (access.kind === "forbidden")
+    return apiError("FORBIDDEN", "Host access required", 403);
+  if (access.kind === "unavailable")
+    return apiError("NOT_FOUND", "Listing unavailable", 404);
   await prisma.listing.update({
     where: { id: access.listing.id },
     data: { deletedAt: new Date(), status: "ARCHIVED" },

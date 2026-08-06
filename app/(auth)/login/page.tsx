@@ -28,7 +28,7 @@ export default async function LoginPage({
         </>
       }
     >
-      <LoginForm callbackUrl={callbackUrl} />
+      <LoginForm />
       {serverEnv.AUTH_GOOGLE_ID && serverEnv.AUTH_GOOGLE_SECRET && (
         <>
           <div className="my-4 text-center text-xs">OR</div>
