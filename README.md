@@ -1,6 +1,6 @@
 # Atithi
 
-Atithi is a hospitality exchange platform for travelers and hosts. Phase 3 adds authentication and role-based authorization to the Phase 1 UI and Phase 2 PostgreSQL foundation.
+Atithi is a hospitality exchange platform for travelers and hosts. Phases 1–4 provide the application foundation, PostgreSQL data model, authentication and authorization, and a complete public marketing website.
 
 ## Requirements
 
@@ -96,6 +96,12 @@ npm run format:check
 npm run build
 ```
 
+## Public marketing website
+
+Phase 4 includes responsive pages for the landing experience, About, Features, Become a Host, Help Center, Privacy, Terms, and Contact. Shared marketing components provide page banners, calls to action, feature and testimonial cards, demonstration statistics, accessible FAQ disclosures, a static search preview, and locally validated newsletter/contact previews.
+
+Every public page has a descriptive title, canonical URL, and sitemap entry. Open Graph and Twitter metadata use an original Atithi social card, while protected application routes explicitly opt out of indexing. Semantic landmarks, keyboard focus states, reduced-motion support, form labels, disclosure controls, image alternatives, responsive navigation, and light/dark themes support accessibility across screen sizes.
+
 ## Troubleshooting PostgreSQL
 
 - `P1001` or a schema-engine connection error: start PostgreSQL and confirm the host and port (normally `localhost:5432`).
@@ -104,8 +110,8 @@ npm run build
 - Migration permission failure: use a development role allowed to create/alter tables and schemas.
 - Health endpoint returns 503: verify `.env.local`, restart Next.js after environment changes, and run `npm run db:migrate`.
 
-## Phase 3 status and limitations
+## Phase 4 status and limitations
 
-Phase 2 database capabilities remain documented in [docs/database-design.md](docs/database-design.md). Phase 3 adds the complete authentication foundation and protected placeholder routes.
+Phase 2 database capabilities remain documented in [docs/database-design.md](docs/database-design.md), and Phase 3 authentication is documented in [docs/authentication.md](docs/authentication.md). Phase 4 adds the public marketing surface without implementing later business capabilities.
 
-Google and SMTP require external credentials and cannot be exercised without them. JWTs are not centrally enumerable; `sessionVersion` supplies security-event invalidation. Legal pages remain development placeholders. Profile management, booking workflows, messaging APIs, real-time delivery, uploads, maps/PostGIS, moderation workflows, and Phase 4+ business features are intentionally not implemented.
+Google and SMTP require external credentials. JWTs are not centrally enumerable; `sessionVersion` supplies security-event invalidation. Marketing search, newsletter, contact, social links, community metrics, team identities, and host onboarding are clearly labeled previews or demonstration content with no backend. Legal pages are professional project-stage drafts requiring review. Profile management, booking workflows, messaging APIs, real-time delivery, uploads, maps/PostGIS, and moderation workflows remain intentionally unimplemented.

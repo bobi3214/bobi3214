@@ -1,11 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import { DM_Sans, Fraunces } from "next/font/google";
+import { auth } from "@/auth";
 import { Footer } from "@/components/footer";
 import { Navbar } from "@/components/navbar";
 import { Providers } from "@/components/providers";
 import { clientEnv } from "@/lib/env/client";
 import "./globals.css";
-import { auth } from "@/auth";
 
 const sans = DM_Sans({
   subsets: ["latin"],
@@ -27,26 +27,25 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     title: "Atithi — Belong anywhere",
-    description: "Arrive as a traveler. Leave as a friend.",
+    description: "The world feels closer when someone says welcome.",
     url: "/",
     siteName: "Atithi",
     images: [
       {
-        url: "/og.png",
+        url: "/og-phase4.png",
         width: 1792,
         height: 917,
-        alt: "Travelers sharing tea with a local Atithi host in the Himalayas",
+        alt: "Atithi — travelers sharing tea with a local host in the Himalayas",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
     title: "Atithi — Belong anywhere",
-    description: "Arrive as a traveler. Leave as a friend.",
-    images: ["/og.png"],
+    description: "The world feels closer when someone says welcome.",
+    images: ["/og-phase4.png"],
   },
 };
-
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
