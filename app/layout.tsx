@@ -3,7 +3,7 @@ import { DM_Sans, Fraunces } from "next/font/google";
 import { Footer } from "@/components/footer";
 import { Navbar } from "@/components/navbar";
 import { Providers } from "@/components/providers";
-import { env } from "@/lib/env";
+import { clientEnv } from "@/lib/env/client";
 import "./globals.css";
 
 const sans = DM_Sans({
@@ -18,7 +18,7 @@ const display = Fraunces({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(env.NEXT_PUBLIC_APP_URL),
+  metadataBase: new URL(clientEnv.NEXT_PUBLIC_APP_URL),
   title: { default: "Atithi — Belong anywhere", template: "%s · Atithi" },
   description:
     "Meet welcoming hosts, share real stories, and experience places through the people who call them home.",

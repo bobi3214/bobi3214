@@ -1,0 +1,483 @@
+import "dotenv/config";
+
+import { PrismaPg } from "@prisma/adapter-pg";
+
+import {
+  AvailabilityType,
+  BookingStatus,
+  Gender,
+  HostingStatus,
+  ListingStatus,
+  MessageType,
+  NotificationType,
+  PrismaClient,
+  ReviewType,
+  UserRole,
+  UserStatus,
+  VerificationStatus,
+  VerificationType,
+} from "../generated/prisma/client";
+
+const connectionString = process.env.DATABASE_URL;
+
+if (!connectionString)
+  throw new Error("DATABASE_URL is required to seed the database.");
+
+const prisma = new PrismaClient({
+  adapter: new PrismaPg({ connectionString }),
+});
+
+const users = [
+  [
+    "seed-admin",
+    "admin@atithi.local",
+    "Atithi Admin",
+    "admin",
+    UserRole.ADMIN,
+    "Kathmandu",
+    Gender.PREFER_NOT_TO_SAY,
+  ],
+  [
+    "seed-traveler-1",
+    "asha@atithi.local",
+    "Asha Rai",
+    "asha-rai",
+    UserRole.TRAVELER,
+    "Lalitpur",
+    Gender.FEMALE,
+  ],
+  [
+    "seed-traveler-2",
+    "bikash@atithi.local",
+    "Bikash Thapa",
+    "bikash-thapa",
+    UserRole.TRAVELER,
+    "Bhaktapur",
+    Gender.MALE,
+  ],
+  [
+    "seed-traveler-3",
+    "maya@atithi.local",
+    "Maya Gurung",
+    "maya-gurung",
+    UserRole.TRAVELER,
+    "Chitwan",
+    Gender.FEMALE,
+  ],
+  [
+    "seed-host-1",
+    "nima@atithi.local",
+    "Nima Sherpa",
+    "nima-sherpa",
+    UserRole.HOST,
+    "Kathmandu",
+    Gender.MALE,
+  ],
+  [
+    "seed-host-2",
+    "sarita@atithi.local",
+    "Sarita Karki",
+    "sarita-karki",
+    UserRole.HOST,
+    "Pokhara",
+    Gender.FEMALE,
+  ],
+  [
+    "seed-host-3",
+    "prabin@atithi.local",
+    "Prabin Shrestha",
+    "prabin-shrestha",
+    UserRole.HOST,
+    "Bhaktapur",
+    Gender.MALE,
+  ],
+] as const;
+
+const amenityNames = [
+  "Wi-Fi",
+  "Private room",
+  "Shared room",
+  "Kitchen",
+  "Parking",
+  "Hot water",
+  "Workspace",
+  "Pet friendly",
+  "Wheelchair accessible",
+  "Washing machine",
+] as const;
+
+const listings = [
+  [
+    "seed-listing-1",
+    "seed-host-1",
+    "Quiet room near Boudhanath",
+    "Kathmandu",
+    "A peaceful family home within walking distance of Boudhanath.",
+    27.7215,
+    85.3616,
+  ],
+  [
+    "seed-listing-2",
+    "seed-host-1",
+    "Garden stay in Kirtipur",
+    "Kathmandu",
+    "A traditional Newari house with a small garden and valley views.",
+    27.6766,
+    85.2775,
+  ],
+  [
+    "seed-listing-3",
+    "seed-host-2",
+    "Lakeside family guest room",
+    "Pokhara",
+    "A bright guest room near Phewa Lake, shared with a welcoming family.",
+    28.2096,
+    83.9588,
+  ],
+  [
+    "seed-listing-4",
+    "seed-host-2",
+    "Hillside home above Pokhara",
+    "Pokhara",
+    "A calm hillside home with mountain views and home-cooked meals.",
+    28.238,
+    83.975,
+  ],
+  [
+    "seed-listing-5",
+    "seed-host-3",
+    "Heritage courtyard room",
+    "Bhaktapur",
+    "Stay in a restored courtyard home near Bhaktapur Durbar Square.",
+    27.671,
+    85.4298,
+  ],
+  [
+    "seed-listing-6",
+    "seed-host-3",
+    "Newari home in Thimi",
+    "Bhaktapur",
+    "A comfortable private room and an introduction to Newari food and culture.",
+    27.6805,
+    85.3877,
+  ],
+] as const;
+
+async function main() {
+  await prisma.$transaction(async (tx) => {
+    for (const [id, email, name, username, role, city, gender] of users) {
+      await tx.user.upsert({
+        where: { id },
+        update: { email, name, username, role, status: UserStatus.ACTIVE },
+        create: {
+          id,
+          email,
+          name,
+          username,
+          role,
+          status: UserStatus.ACTIVE,
+          emailVerified: new Date("2026-01-01T00:00:00.000Z"),
+          profile: {
+            create: {
+              bio: `${name} enjoys meaningful cultural exchange and responsible travel.`,
+              city,
+              country: "Nepal",
+              gender,
+              occupation:
+                role === UserRole.HOST ? "Community host" : "Traveler",
+              hostingStatus:
+                role === UserRole.HOST
+                  ? HostingStatus.ACCEPTING_GUESTS
+                  : HostingStatus.NOT_HOSTING,
+              profilePhoto: `/placeholders/profiles/${username}.jpg`,
+            },
+          },
+        },
+      });
+    }
+
+    const languages = [
+      ["seed-lang-ne", "Nepali", "ne"],
+      ["seed-lang-en", "English", "en"],
+      ["seed-lang-new", "Nepal Bhasa", "new"],
+    ] as const;
+    for (const [id, name, code] of languages) {
+      await tx.language.upsert({
+        where: { id },
+        update: { name, code },
+        create: { id, name, code },
+      });
+    }
+
+    const interests = [
+      ["seed-interest-hiking", "Hiking", "hiking"],
+      ["seed-interest-food", "Local food", "local-food"],
+      ["seed-interest-culture", "Culture", "culture"],
+      ["seed-interest-photo", "Photography", "photography"],
+    ] as const;
+    for (const [id, name, slug] of interests) {
+      await tx.interest.upsert({
+        where: { id },
+        update: { name, slug },
+        create: { id, name, slug },
+      });
+    }
+
+    const profiles = await tx.profile.findMany({
+      where: { userId: { startsWith: "seed-" } },
+      select: { id: true },
+    });
+    for (const profile of profiles) {
+      await tx.userLanguage.upsert({
+        where: {
+          profileId_languageId: {
+            profileId: profile.id,
+            languageId: "seed-lang-ne",
+          },
+        },
+        update: { proficiency: "Native or fluent" },
+        create: {
+          profileId: profile.id,
+          languageId: "seed-lang-ne",
+          proficiency: "Native or fluent",
+        },
+      });
+      await tx.userLanguage.upsert({
+        where: {
+          profileId_languageId: {
+            profileId: profile.id,
+            languageId: "seed-lang-en",
+          },
+        },
+        update: { proficiency: "Conversational" },
+        create: {
+          profileId: profile.id,
+          languageId: "seed-lang-en",
+          proficiency: "Conversational",
+        },
+      });
+      await tx.userInterest.upsert({
+        where: {
+          profileId_interestId: {
+            profileId: profile.id,
+            interestId: "seed-interest-culture",
+          },
+        },
+        update: {},
+        create: { profileId: profile.id, interestId: "seed-interest-culture" },
+      });
+    }
+
+    for (const name of amenityNames) {
+      const slug = name.toLowerCase().replaceAll(" ", "-");
+      await tx.amenity.upsert({
+        where: { slug },
+        update: { name },
+        create: { name, slug },
+      });
+    }
+
+    const amenities = await tx.amenity.findMany({
+      orderBy: { slug: "asc" },
+      take: 5,
+    });
+    for (const [
+      index,
+      [id, hostId, title, city, description, latitude, longitude],
+    ] of listings.entries()) {
+      await tx.listing.upsert({
+        where: { id },
+        update: { title, description, city, hostId },
+        create: {
+          id,
+          hostId,
+          title,
+          description,
+          country: "Nepal",
+          city,
+          approximateLatitude: latitude,
+          approximateLongitude: longitude,
+          privateAddress: `Private seeded address ${index + 1}`,
+          capacity: 2,
+          maximumGuests: index % 2 === 0 ? 2 : 3,
+          bedrooms: 1,
+          beds: 2,
+          bathrooms: 1,
+          houseDescription: "A lived-in family home with shared common spaces.",
+          status: ListingStatus.PUBLISHED,
+          publishedAt: new Date(
+            `2026-01-${String(index + 2).padStart(2, "0")}T00:00:00.000Z`,
+          ),
+        },
+      });
+      await tx.listingPhoto.upsert({
+        where: { listingId_sortOrder: { listingId: id, sortOrder: 0 } },
+        update: { url: `/placeholders/listings/${id}.jpg`, altText: title },
+        create: {
+          listingId: id,
+          url: `/placeholders/listings/${id}.jpg`,
+          altText: title,
+          sortOrder: 0,
+        },
+      });
+      for (const amenity of amenities.slice(0, 3 + (index % 3))) {
+        await tx.listingAmenity.upsert({
+          where: {
+            listingId_amenityId: { listingId: id, amenityId: amenity.id },
+          },
+          update: {},
+          create: { listingId: id, amenityId: amenity.id },
+        });
+      }
+      await tx.availability.upsert({
+        where: { id: `${id}-availability` },
+        update: {
+          startDate: new Date("2026-09-01"),
+          endDate: new Date("2026-12-31"),
+        },
+        create: {
+          id: `${id}-availability`,
+          listingId: id,
+          type: AvailabilityType.AVAILABLE,
+          startDate: new Date("2026-09-01"),
+          endDate: new Date("2026-12-31"),
+          hostNotes: "Confirm at least three days ahead.",
+        },
+      });
+    }
+
+    await tx.wishlist.upsert({
+      where: {
+        userId_listingId: {
+          userId: "seed-traveler-1",
+          listingId: "seed-listing-3",
+        },
+      },
+      update: {},
+      create: { userId: "seed-traveler-1", listingId: "seed-listing-3" },
+    });
+
+    await tx.booking.upsert({
+      where: { id: "seed-booking-1" },
+      update: { status: BookingStatus.COMPLETED },
+      create: {
+        id: "seed-booking-1",
+        travelerId: "seed-traveler-1",
+        hostId: "seed-host-2",
+        listingId: "seed-listing-3",
+        startDate: new Date("2026-02-10"),
+        endDate: new Date("2026-02-13"),
+        guestCount: 1,
+        introduction: "I would love to learn about life in Pokhara.",
+        status: BookingStatus.COMPLETED,
+        approvedAt: new Date("2026-01-20"),
+      },
+    });
+    await tx.booking.upsert({
+      where: { id: "seed-booking-2" },
+      update: { status: BookingStatus.PENDING },
+      create: {
+        id: "seed-booking-2",
+        travelerId: "seed-traveler-2",
+        hostId: "seed-host-3",
+        listingId: "seed-listing-5",
+        startDate: new Date("2026-10-05"),
+        endDate: new Date("2026-10-08"),
+        guestCount: 2,
+        introduction: "We are interested in Bhaktapur's craft traditions.",
+        status: BookingStatus.PENDING,
+      },
+    });
+
+    await tx.conversation.upsert({
+      where: { id: "seed-conversation-1" },
+      update: {},
+      create: { id: "seed-conversation-1", bookingId: "seed-booking-1" },
+    });
+    for (const userId of ["seed-traveler-1", "seed-host-2"]) {
+      await tx.conversationParticipant.upsert({
+        where: {
+          conversationId_userId: {
+            conversationId: "seed-conversation-1",
+            userId,
+          },
+        },
+        update: {},
+        create: { conversationId: "seed-conversation-1", userId },
+      });
+    }
+    await tx.message.upsert({
+      where: { id: "seed-message-1" },
+      update: { content: "Namaste! We look forward to welcoming you." },
+      create: {
+        id: "seed-message-1",
+        conversationId: "seed-conversation-1",
+        senderId: "seed-host-2",
+        type: MessageType.TEXT,
+        content: "Namaste! We look forward to welcoming you.",
+      },
+    });
+    await tx.messageRead.upsert({
+      where: {
+        messageId_userId: {
+          messageId: "seed-message-1",
+          userId: "seed-traveler-1",
+        },
+      },
+      update: {},
+      create: { messageId: "seed-message-1", userId: "seed-traveler-1" },
+    });
+
+    await tx.review.upsert({
+      where: {
+        bookingId_type: {
+          bookingId: "seed-booking-1",
+          type: ReviewType.TRAVELER_TO_HOST,
+        },
+      },
+      update: {
+        rating: 5,
+        comment: "A warm welcome and thoughtful local guidance.",
+      },
+      create: {
+        id: "seed-review-1",
+        bookingId: "seed-booking-1",
+        reviewerId: "seed-traveler-1",
+        revieweeId: "seed-host-2",
+        type: ReviewType.TRAVELER_TO_HOST,
+        rating: 5,
+        comment: "A warm welcome and thoughtful local guidance.",
+      },
+    });
+
+    await tx.notification.upsert({
+      where: { id: "seed-notification-1" },
+      update: { isRead: false },
+      create: {
+        id: "seed-notification-1",
+        recipientId: "seed-host-3",
+        type: NotificationType.BOOKING_REQUEST,
+        title: "New stay request",
+        message: "Bikash requested a stay at Heritage courtyard room.",
+        relatedEntityId: "seed-booking-2",
+        url: "/bookings/seed-booking-2",
+      },
+    });
+    await tx.verification.upsert({
+      where: { id: "seed-verification-1" },
+      update: { status: VerificationStatus.APPROVED },
+      create: {
+        id: "seed-verification-1",
+        userId: "seed-host-2",
+        type: VerificationType.EMAIL,
+        status: VerificationStatus.APPROVED,
+        reviewedById: "seed-admin",
+        reviewedAt: new Date("2026-01-02"),
+      },
+    });
+  });
+}
+
+main()
+  .then(() => console.log("Seeded Atithi development data."))
+  .finally(async () => prisma.$disconnect());

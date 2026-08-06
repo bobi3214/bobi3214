@@ -1,35 +1,61 @@
 # Atithi
 
-Atithi is a hospitality exchange platform designed to help travelers discover welcoming hosts and experience destinations through genuine human connection. This repository currently contains **Phase 1: Foundation** only.
-
-## Phase 1 includes
-
-- Next.js 15 App Router with strict TypeScript
-- Tailwind CSS 4 and shadcn/ui-compatible component configuration
-- Responsive landing shell with navbar, footer, mobile navigation, loading, and not-found states
-- Light/dark/system theme support
-- TanStack Query application provider
-- Zod-validated environment configuration
-- Security headers and production metadata
-- Open Graph, Twitter, canonical, robots, and sitemap metadata
-- Modular project folders prepared for later phases
-
-Authentication, Prisma, listings, booking, messaging, maps, uploads, and admin features intentionally belong to later phases and are not implemented here.
+Atithi is a hospitality exchange platform for travelers and hosts. Phase 2 provides the PostgreSQL and Prisma database foundation on top of the Phase 1 Next.js application.
 
 ## Requirements
 
-- Node.js 20 or newer
-- npm 10 or newer
+- Node.js 20.19+, 22.13+, or 24+ (Prisma supports Node 20.19+, while one ESLint dependency also requires Node 22.13+ on the Node 22 line)
+- npm 10+
+- PostgreSQL 14+
 
-## Setup
+## Local setup
+
+Create a local database in `psql` or a PostgreSQL administration tool:
+
+```sql
+CREATE DATABASE atithi;
+```
+
+Then install dependencies and create the local environment file:
+
+```powershell
+npm install
+Copy-Item .env.example .env.local
+```
+
+Set credentials appropriate for your local PostgreSQL instance. The example development values are:
+
+```env
+NODE_ENV=development
+NEXT_PUBLIC_APP_URL=http://localhost:3000
+NEXT_PUBLIC_APP_NAME=Atithi
+DATABASE_URL=postgresql://postgres:postgres@localhost:5432/atithi
+DIRECT_URL=postgresql://postgres:postgres@localhost:5432/atithi
+```
+
+`DATABASE_URL` is used by the application runtime; `DIRECT_URL` is used by Prisma CLI migrations. Both are server-only and must never be prefixed with `NEXT_PUBLIC_` or committed with real credentials.
+
+## Database commands
 
 ```bash
-npm install
-copy .env.example .env.local
+npm run db:validate
+npm run db:generate
+npm run db:migrate -- --name descriptive_change
+npm run db:seed
+npm run db:studio
+```
+
+For first-time setup, `npm run db:migrate` applies the checked-in initial migration. The seed is deterministic and safe to rerun: it upserts one admin, three travelers, three hosts, profiles from Nepalese locations, six listings, and related example records. `npm run db:reset` is destructive and should only be used against a disposable local database.
+
+When changing the schema, edit `prisma/schema.prisma`, run `npm run db:migrate -- --name <change>`, inspect the SQL, regenerate the client, and commit both schema and migration. Prisma Studio opens a local data browser with `npm run db:studio`.
+
+## Application
+
+```bash
 npm run dev
 ```
 
-Open `http://localhost:3000`.
+Open `http://localhost:3000`. `GET /api/health` performs `SELECT 1` and returns application/database status plus an ISO timestamp. A database failure returns HTTP 503 without exposing connection details.
 
 ## Validation
 
@@ -40,27 +66,16 @@ npm run format:check
 npm run build
 ```
 
-## Environment
+## Troubleshooting PostgreSQL
 
-| Variable               | Required           | Description                                |
-| ---------------------- | ------------------ | ------------------------------------------ |
-| `NEXT_PUBLIC_APP_URL`  | Yes in production  | Canonical public URL used for SEO metadata |
-| `NEXT_PUBLIC_APP_NAME` | No                 | Public product name; defaults to `Atithi`  |
-| `NODE_ENV`             | Managed by Next.js | Runtime environment                        |
+- `P1001` or a schema-engine connection error: start PostgreSQL and confirm the host and port (normally `localhost:5432`).
+- Authentication failure: update both database URLs with the correct username/password; URL-encode reserved characters.
+- Database missing: run `CREATE DATABASE atithi;` as a PostgreSQL role allowed to create databases.
+- Migration permission failure: use a development role allowed to create/alter tables and schemas.
+- Health endpoint returns 503: verify `.env.local`, restart Next.js after environment changes, and run `npm run db:migrate`.
 
-Do not commit real secrets. Future phase-specific variables must be added to both the environment schema and `.env.example`.
+## Phase 2 status and limitations
 
-## Architecture
+Phase 2 includes a normalized Prisma schema, initial migration, deterministic seed, Prisma client singleton, environment isolation, database utilities, health endpoint, and design documentation. See [docs/database-design.md](docs/database-design.md) for constraints, privacy, indexing, and deletion choices.
 
-- `app/` — routes, layouts, metadata, and presentation entry points
-- `components/` — reusable application and shadcn-style UI components
-- `features/` — isolated business capabilities introduced phase by phase
-- `hooks/` — reusable client hooks
-- `lib/` — shared configuration and pure utilities
-- `services/` — application-level service adapters
-- `types/` — shared TypeScript contracts
-- `uploads/` — local upload target reserved for the storage phase
-
-## Planned phases
-
-The subsequent phases add the database, authentication, profiles, host listings, search and maps, booking, real-time messaging, notifications, reviews, administration, hardening, optimization, tests, and deployment. Each phase must compile and pass validation before the next begins.
+Authentication, password hashing, OAuth, registration/login UI, authorization, booking workflows and overlap locking, messaging APIs and real-time delivery, uploads, maps/PostGIS, moderation workflows, and all Phase 3+ features are intentionally not implemented.
