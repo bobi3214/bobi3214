@@ -30,6 +30,33 @@ const prisma = new PrismaClient({
 
 const users = [
   [
+    "seed-demo-admin",
+    "admin@atithi.test",
+    "Atithi Admin",
+    "atithi-admin",
+    UserRole.ADMIN,
+    "Kathmandu",
+    Gender.PREFER_NOT_TO_SAY,
+  ],
+  [
+    "seed-demo-traveler",
+    "traveler@atithi.test",
+    "Demo Traveler",
+    "demo-traveler",
+    UserRole.TRAVELER,
+    "Kathmandu",
+    Gender.PREFER_NOT_TO_SAY,
+  ],
+  [
+    "seed-demo-host",
+    "host@atithi.test",
+    "Demo Host",
+    "demo-host",
+    UserRole.HOST,
+    "Pokhara",
+    Gender.PREFER_NOT_TO_SAY,
+  ],
+  [
     "seed-admin",
     "admin@atithi.local",
     "Atithi Admin",
@@ -178,9 +205,9 @@ async function main() {
           status: UserStatus.ACTIVE,
           emailVerified: new Date("2026-01-01T00:00:00.000Z"),
           passwordHash: [
-            "seed-admin",
-            "seed-traveler-1",
-            "seed-host-1",
+            "seed-demo-admin",
+            "seed-demo-traveler",
+            "seed-demo-host",
           ].includes(id)
             ? demoPasswordHash
             : undefined,
@@ -194,9 +221,9 @@ async function main() {
           status: UserStatus.ACTIVE,
           emailVerified: new Date("2026-01-01T00:00:00.000Z"),
           passwordHash: [
-            "seed-admin",
-            "seed-traveler-1",
-            "seed-host-1",
+            "seed-demo-admin",
+            "seed-demo-traveler",
+            "seed-demo-host",
           ].includes(id)
             ? demoPasswordHash
             : null,

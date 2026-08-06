@@ -79,11 +79,11 @@ Credentials users register as `TRAVELER`/`PENDING_VERIFICATION` and cannot acces
 
 Seeded local logins (development only) all use `AtithiDemo@123`:
 
-| Role     | Email                |
-| -------- | -------------------- |
-| Admin    | `admin@atithi.local` |
-| Traveler | `asha@atithi.local`  |
-| Host     | `nima@atithi.local`  |
+| Role     | Email                  |
+| -------- | ---------------------- |
+| Admin    | `admin@atithi.test`    |
+| Traveler | `traveler@atithi.test` |
+| Host     | `host@atithi.test`     |
 
 Never use seeded passwords in production. See [authentication design](docs/authentication.md) and [security decisions](docs/security.md). The in-memory authentication limiter is not distributed and must be replaced with Redis or an equivalent shared store before horizontally scaled deployment.
 
