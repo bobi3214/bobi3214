@@ -5,6 +5,7 @@ import { Navbar } from "@/components/navbar";
 import { Providers } from "@/components/providers";
 import { clientEnv } from "@/lib/env/client";
 import "./globals.css";
+import { auth } from "@/auth";
 
 const sans = DM_Sans({
   subsets: ["latin"],
@@ -55,9 +56,10 @@ export const viewport: Viewport = {
   ],
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  const session = await auth();
   return (
     <html lang="en" suppressHydrationWarning>
       <body
@@ -65,7 +67,7 @@ export default function RootLayout({
       >
         <Providers>
           <div className="flex min-h-screen flex-col">
-            <Navbar />
+            <Navbar user={session?.user} />
             <main className="flex-1">{children}</main>
             <Footer />
           </div>

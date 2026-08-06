@@ -17,6 +17,7 @@ import {
   VerificationStatus,
   VerificationType,
 } from "../generated/prisma/client";
+import { hashPassword } from "../lib/security/password";
 
 const connectionString = process.env.DATABASE_URL;
 
@@ -164,11 +165,26 @@ const listings = [
 ] as const;
 
 async function main() {
+  const demoPasswordHash = await hashPassword("AtithiDemo@123");
   await prisma.$transaction(async (tx) => {
     for (const [id, email, name, username, role, city, gender] of users) {
       await tx.user.upsert({
         where: { id },
-        update: { email, name, username, role, status: UserStatus.ACTIVE },
+        update: {
+          email,
+          name,
+          username,
+          role,
+          status: UserStatus.ACTIVE,
+          emailVerified: new Date("2026-01-01T00:00:00.000Z"),
+          passwordHash: [
+            "seed-admin",
+            "seed-traveler-1",
+            "seed-host-1",
+          ].includes(id)
+            ? demoPasswordHash
+            : undefined,
+        },
         create: {
           id,
           email,
@@ -177,6 +193,13 @@ async function main() {
           role,
           status: UserStatus.ACTIVE,
           emailVerified: new Date("2026-01-01T00:00:00.000Z"),
+          passwordHash: [
+            "seed-admin",
+            "seed-traveler-1",
+            "seed-host-1",
+          ].includes(id)
+            ? demoPasswordHash
+            : null,
           profile: {
             create: {
               bio: `${name} enjoys meaningful cultural exchange and responsible travel.`,

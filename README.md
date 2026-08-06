@@ -1,6 +1,6 @@
 # Atithi
 
-Atithi is a hospitality exchange platform for travelers and hosts. Phase 2 provides the PostgreSQL and Prisma database foundation on top of the Phase 1 Next.js application.
+Atithi is a hospitality exchange platform for travelers and hosts. Phase 3 adds authentication and role-based authorization to the Phase 1 UI and Phase 2 PostgreSQL foundation.
 
 ## Requirements
 
@@ -57,6 +57,36 @@ npm run dev
 
 Open `http://localhost:3000`. `GET /api/health` performs `SELECT 1` and returns application/database status plus an ISO timestamp. A database failure returns HTTP 503 without exposing connection details.
 
+## Authentication
+
+Auth.js v5 uses the Prisma adapter with JWT sessions. Credentials registration, email verification, login/logout, optional Google OAuth, forgot/reset password, session-aware navigation, account-status enforcement, and database-backed role guards are implemented. Protected route foundations are `/dashboard`, `/messages`, `/notifications`, `/wishlist`, `/trips`, `/settings`, and `/admin`; later phases add their business features.
+
+Generate an authentication secret and place it in `.env.local`:
+
+```bash
+npx auth secret
+```
+
+For Google OAuth, configure both `AUTH_GOOGLE_ID` and `AUTH_GOOGLE_SECRET`. The local authorized callback URL is:
+
+```text
+http://localhost:3000/api/auth/callback/google
+```
+
+For SMTP, configure `EMAIL_FROM`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, and `SMTP_PASSWORD`. In development only, missing SMTP configuration prints the verification/reset message and URL to the server console. Production never logs these links and requires a complete SMTP group.
+
+Credentials users register as `TRAVELER`/`PENDING_VERIFICATION` and cannot access protected functionality until verified. Google users are activated only with a provider-verified email. Suspended, deactivated, and soft-deleted accounts are rejected. Password reset increments `sessionVersion`, invalidating previous JWTs on their next server validation.
+
+Seeded local logins (development only) all use `AtithiDemo@123`:
+
+| Role     | Email                |
+| -------- | -------------------- |
+| Admin    | `admin@atithi.local` |
+| Traveler | `asha@atithi.local`  |
+| Host     | `nima@atithi.local`  |
+
+Never use seeded passwords in production. See [authentication design](docs/authentication.md) and [security decisions](docs/security.md). The in-memory authentication limiter is not distributed and must be replaced with Redis or an equivalent shared store before horizontally scaled deployment.
+
 ## Validation
 
 ```bash
@@ -74,8 +104,8 @@ npm run build
 - Migration permission failure: use a development role allowed to create/alter tables and schemas.
 - Health endpoint returns 503: verify `.env.local`, restart Next.js after environment changes, and run `npm run db:migrate`.
 
-## Phase 2 status and limitations
+## Phase 3 status and limitations
 
-Phase 2 includes a normalized Prisma schema, initial migration, deterministic seed, Prisma client singleton, environment isolation, database utilities, health endpoint, and design documentation. See [docs/database-design.md](docs/database-design.md) for constraints, privacy, indexing, and deletion choices.
+Phase 2 database capabilities remain documented in [docs/database-design.md](docs/database-design.md). Phase 3 adds the complete authentication foundation and protected placeholder routes.
 
-Authentication, password hashing, OAuth, registration/login UI, authorization, booking workflows and overlap locking, messaging APIs and real-time delivery, uploads, maps/PostGIS, moderation workflows, and all Phase 3+ features are intentionally not implemented.
+Google and SMTP require external credentials and cannot be exercised without them. JWTs are not centrally enumerable; `sessionVersion` supplies security-event invalidation. Legal pages remain development placeholders. Profile management, booking workflows, messaging APIs, real-time delivery, uploads, maps/PostGIS, moderation workflows, and Phase 4+ business features are intentionally not implemented.

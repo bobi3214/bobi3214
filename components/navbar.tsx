@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { LogoutButton } from "@/components/logout-button";
 import { cn } from "@/lib/utils";
 
 const links = [
@@ -14,7 +15,7 @@ const links = [
   { href: "/#safety", label: "Safety" },
 ];
 
-export function Navbar() {
+export function Navbar({ user }: { user?: { name?: string | null } | null }) {
   const [open, setOpen] = useState(false);
   return (
     <header className="border-border/70 bg-background/90 sticky top-0 z-50 border-b backdrop-blur-lg">
@@ -36,9 +37,35 @@ export function Navbar() {
         </nav>
         <div className="hidden items-center gap-2 md:flex">
           <ThemeToggle />
-          <Link href="/#join" className={cn(buttonVariants({ size: "sm" }))}>
-            Join the community
-          </Link>
+          {user ? (
+            <>
+              <Link
+                href="/dashboard"
+                className={cn(buttonVariants({ size: "sm" }))}
+              >
+                Dashboard
+              </Link>
+              <span className="text-muted-foreground max-w-32 truncate text-sm">
+                {user.name ?? "Member"}
+              </span>
+              <LogoutButton />
+            </>
+          ) : (
+            <>
+              <Link
+                href="/login"
+                className={cn(buttonVariants({ variant: "ghost", size: "sm" }))}
+              >
+                Log in
+              </Link>
+              <Link
+                href="/register"
+                className={cn(buttonVariants({ size: "sm" }))}
+              >
+                Sign up
+              </Link>
+            </>
+          )}
         </div>
         <div className="flex items-center gap-1 md:hidden">
           <ThemeToggle />
@@ -69,13 +96,31 @@ export function Navbar() {
                 {link.label}
               </Link>
             ))}
-            <Link
-              href="/#join"
-              onClick={() => setOpen(false)}
-              className={cn(buttonVariants(), "mt-2")}
-            >
-              Join the community
-            </Link>
+            {user ? (
+              <>
+                <Link
+                  href="/dashboard"
+                  onClick={() => setOpen(false)}
+                  className={cn(buttonVariants(), "mt-2")}
+                >
+                  Dashboard
+                </Link>
+                <LogoutButton />
+              </>
+            ) : (
+              <>
+                <Link href="/login" onClick={() => setOpen(false)}>
+                  Log in
+                </Link>
+                <Link
+                  href="/register"
+                  onClick={() => setOpen(false)}
+                  className={cn(buttonVariants(), "mt-2")}
+                >
+                  Sign up
+                </Link>
+              </>
+            )}
           </div>
         </nav>
       )}

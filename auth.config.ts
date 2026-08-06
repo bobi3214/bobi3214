@@ -1,0 +1,19 @@
+import type { NextAuthConfig } from "next-auth";
+
+import { safeRedirectPath } from "@/lib/security/safe-redirect";
+
+export default {
+  pages: { signIn: "/login", error: "/auth-error" },
+  session: { strategy: "jwt" },
+  trustHost: true,
+  callbacks: {
+    authorized({ auth }) {
+      return Boolean(auth?.user);
+    },
+    redirect({ url, baseUrl }) {
+      if (url.startsWith(baseUrl)) return url;
+      return `${baseUrl}${safeRedirectPath(url, "/dashboard")}`;
+    },
+  },
+  providers: [],
+} satisfies NextAuthConfig;

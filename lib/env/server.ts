@@ -16,14 +16,53 @@ const databaseUrl = z
     },
   );
 
-const serverSchema = z.object({
-  NODE_ENV: nodeEnvSchema,
-  DATABASE_URL: databaseUrl,
-  DIRECT_URL: databaseUrl,
-});
+const serverSchema = z
+  .object({
+    NODE_ENV: nodeEnvSchema,
+    DATABASE_URL: databaseUrl,
+    DIRECT_URL: databaseUrl,
+    AUTH_SECRET: z
+      .string()
+      .min(32, "AUTH_SECRET must be at least 32 characters"),
+    AUTH_GOOGLE_ID: z.string().min(1).optional(),
+    AUTH_GOOGLE_SECRET: z.string().min(1).optional(),
+    EMAIL_FROM: z.string().min(1).default("Atithi <no-reply@example.com>"),
+    SMTP_HOST: z.string().min(1).optional(),
+    SMTP_PORT: z.coerce.number().int().positive().default(587),
+    SMTP_USER: z.string().min(1).optional(),
+    SMTP_PASSWORD: z.string().min(1).optional(),
+  })
+  .superRefine((value, context) => {
+    const google = [value.AUTH_GOOGLE_ID, value.AUTH_GOOGLE_SECRET];
+    if (google.some(Boolean) && !google.every(Boolean)) {
+      context.addIssue({
+        code: "custom",
+        message:
+          "AUTH_GOOGLE_ID and AUTH_GOOGLE_SECRET must be configured together",
+        path: ["AUTH_GOOGLE_ID"],
+      });
+    }
+    const smtp = [value.SMTP_HOST, value.SMTP_USER, value.SMTP_PASSWORD];
+    if (smtp.some(Boolean) && !smtp.every(Boolean)) {
+      context.addIssue({
+        code: "custom",
+        message:
+          "SMTP_HOST, SMTP_USER, and SMTP_PASSWORD must be configured together",
+        path: ["SMTP_HOST"],
+      });
+    }
+  });
 
 export const serverEnv = serverSchema.parse({
   NODE_ENV: process.env.NODE_ENV,
   DATABASE_URL: process.env.DATABASE_URL,
   DIRECT_URL: process.env.DIRECT_URL,
+  AUTH_SECRET: process.env.AUTH_SECRET,
+  AUTH_GOOGLE_ID: process.env.AUTH_GOOGLE_ID || undefined,
+  AUTH_GOOGLE_SECRET: process.env.AUTH_GOOGLE_SECRET || undefined,
+  EMAIL_FROM: process.env.EMAIL_FROM,
+  SMTP_HOST: process.env.SMTP_HOST || undefined,
+  SMTP_PORT: process.env.SMTP_PORT,
+  SMTP_USER: process.env.SMTP_USER || undefined,
+  SMTP_PASSWORD: process.env.SMTP_PASSWORD || undefined,
 });
