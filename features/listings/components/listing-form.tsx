@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { NEPAL_PROVINCES } from "@/features/profiles/constants/profile";
 import { listingSchema } from "@/features/listings/schemas/listing";
+import { NEPAL_REGIONS, TOURISM_TAGS } from "@/features/search/constants";
 const input = "border-input bg-background rounded-xl border px-3 py-2.5";
 const defaults = {
   title: "",
@@ -18,6 +19,8 @@ const defaults = {
   municipality: "",
   city: "",
   generalArea: "",
+  region: "Hill",
+  tourismTags: [],
   approximateLatitude: null,
   approximateLongitude: null,
   capacity: 2,
@@ -38,6 +41,8 @@ const defaults = {
   fireExtinguisher: false,
   womenFriendly: false,
   familyFriendly: false,
+  trekkingGuideAvailable: false,
+  localGuideAvailable: false,
   amenityIds: [],
   languageIds: [],
   rules: [],
@@ -96,7 +101,7 @@ export function ListingForm({
           ["district", "District"],
           ["municipality", "Municipality"],
           ["city", "City / village"],
-          ["generalArea", "General area (not public)"],
+          ["generalArea", "General public area (never a street address)"],
         ].map(([key, label]) => (
           <label key={key} className="grid gap-1 text-sm font-medium">
             {label}
@@ -118,6 +123,18 @@ export function ListingForm({
           >
             {NEPAL_PROVINCES.map((x) => (
               <option key={x}>{x}</option>
+            ))}
+          </select>
+        </label>
+        <label className="grid gap-1 text-sm font-medium">
+          Region
+          <select
+            className={input}
+            value={String(value.region ?? "")}
+            onChange={(e) => set("region", e.target.value)}
+          >
+            {NEPAL_REGIONS.map((region) => (
+              <option key={region}>{region}</option>
             ))}
           </select>
         </label>
@@ -182,6 +199,8 @@ export function ListingForm({
           ["fireExtinguisher", "Fire extinguisher"],
           ["womenFriendly", "Women-friendly"],
           ["familyFriendly", "Family-friendly"],
+          ["trekkingGuideAvailable", "Trekking guide available"],
+          ["localGuideAvailable", "Local guide available"],
         ].map(([key, label]) => (
           <label key={key} className="flex items-center gap-2 text-sm">
             <input
@@ -193,6 +212,32 @@ export function ListingForm({
           </label>
         ))}
       </div>
+      <fieldset className="grid gap-3">
+        <legend className="font-display text-xl font-semibold">
+          Tourism experiences
+        </legend>
+        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          {TOURISM_TAGS.map((tag) => (
+            <label key={tag} className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={(value.tourismTags as string[]).includes(tag)}
+                onChange={(event) =>
+                  set(
+                    "tourismTags",
+                    event.target.checked
+                      ? [...(value.tourismTags as string[]), tag]
+                      : (value.tourismTags as string[]).filter(
+                          (item) => item !== tag,
+                        ),
+                  )
+                }
+              />
+              {tag.replaceAll("_", " ")}
+            </label>
+          ))}
+        </div>
+      </fieldset>
       <fieldset className="grid gap-3">
         <legend className="font-display text-xl font-semibold">
           Amenities

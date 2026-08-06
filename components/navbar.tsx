@@ -17,6 +17,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 const links = [
+  { href: "/explore", label: "Explore" },
   { href: "/about", label: "About" },
   { href: "/features", label: "Features" },
   { href: "/become-a-host", label: "Become a host" },

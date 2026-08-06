@@ -57,7 +57,7 @@ When changing the schema, edit `prisma/schema.prisma`, run `npm run db:migrate -
 npm run dev
 ```
 
-Open `http://localhost:3000`. `GET /api/health` performs `SELECT 1` and returns application/database status plus an ISO timestamp. A database failure returns HTTP 503 without exposing connection details.
+Open `http://localhost:3003`. `GET /api/health` performs `SELECT 1` and returns application/database status plus an ISO timestamp. A database failure returns HTTP 503 without exposing connection details.
 
 ## Authentication
 
@@ -72,7 +72,7 @@ npx auth secret
 For Google OAuth, configure both `AUTH_GOOGLE_ID` and `AUTH_GOOGLE_SECRET`. The local authorized callback URL is:
 
 ```text
-http://localhost:3000/api/auth/callback/google
+http://localhost:3003/api/auth/callback/google
 ```
 
 For SMTP, configure `EMAIL_FROM`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, and `SMTP_PASSWORD`. In development only, missing SMTP configuration prints the verification/reset message and URL to the server console. Production never logs these links and requires a complete SMTP group.
@@ -116,6 +116,10 @@ Local image storage defaults to `uploads` with 5 MB avatar and 10 MB cover limit
 
 Phase 6 adds public Nepal homestay discovery at `/listings`, slug-based listing pages, and an authenticated host workspace under `/host`. Listings support Nepal locations, normalized amenities and languages, rules, attractions, transport, safety, simple availability, and secure local photo storage. See [listing architecture](docs/listings.md), [host authorization](docs/host-module.md), and [listing location privacy](docs/location-model.md).
 
+## Search, maps, and discovery
+
+Phase 7 adds `/explore`, `/search`, and `/map`, with debounced ranked search, Nepal location and tourism filters, infinite pagination, suggestions, saved/recent searches, nearby-radius discovery, and clustered OpenStreetMap markers. Public marker coordinates are deterministically displaced and private address fields never leave server projections. See [search architecture](docs/search.md), [map implementation](docs/maps.md), and [location privacy](docs/location-privacy.md).
+
 ## Troubleshooting PostgreSQL
 
 - `P1001` or a schema-engine connection error: start PostgreSQL and confirm the host and port (normally `localhost:5432`).
@@ -124,8 +128,6 @@ Phase 6 adds public Nepal homestay discovery at `/listings`, slug-based listing 
 - Migration permission failure: use a development role allowed to create/alter tables and schemas.
 - Health endpoint returns 503: verify `.env.local`, restart Next.js after environment changes, and run `npm run db:migrate`.
 
-## Phase 4 status and limitations
+## Current limitations
 
-Phase 2 database capabilities remain documented in [docs/database-design.md](docs/database-design.md), and Phase 3 authentication is documented in [docs/authentication.md](docs/authentication.md). Phase 4 adds the public marketing surface without implementing later business capabilities.
-
-Google and SMTP require external credentials. JWTs are not centrally enumerable; `sessionVersion` supplies security-event invalidation. Marketing search, newsletter, contact, social links, community metrics, team identities, and host onboarding are clearly labeled previews or demonstration content with no backend. Legal pages are professional project-stage drafts requiring review. Profile management, booking workflows, messaging APIs, real-time delivery, uploads, maps/PostGIS, and moderation workflows remain intentionally unimplemented.
+Google and SMTP require external credentials. JWTs are not centrally enumerable; `sessionVersion` supplies security-event invalidation. Search uses bounded Prisma candidates and Haversine distance; very large deployments should add PostgreSQL full-text vectors and PostGIS. OpenStreetMap tiles require network access and must respect the public tile usage policy. Booking, messaging, real-time delivery, and moderation workflows remain future phases.

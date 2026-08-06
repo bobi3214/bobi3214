@@ -106,3 +106,17 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+.atithi-marker {
+  display: grid !important;
+  place-items: center;
+  border: 3px solid white;
+  border-radius: 9999px 9999px 9999px 0;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: 1.1rem;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.28);
+  transform: rotate(-45deg);
+}
+.atithi-marker span {
+  transform: rotate(45deg);
+}

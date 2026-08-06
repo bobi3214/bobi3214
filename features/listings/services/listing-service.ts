@@ -146,3 +146,10 @@ export async function publicListing(slug: string) {
     },
   });
 }
+
+export async function recordListingView(id: string) {
+  await prisma.listing.updateMany({
+    where: { id, status: ListingStatus.PUBLISHED, deletedAt: null },
+    data: { viewCount: { increment: 1 } },
+  });
+}

@@ -215,6 +215,8 @@ model User {
   reportsAssigned         Report[]                  @relation("ReportAssignee")
   reportsReceived         Report[]                  @relation("ReportedUser")
   auditLogs               AuditLog[]                @relation("AuditActor")
+  savedSearches           SavedSearch[]
+  recentSearches          RecentSearch[]
 
   @@index([role, status])
   @@index([status])
@@ -487,6 +489,8 @@ model Listing {
   municipality             String?
   city                     String
   generalArea              String?
+  region                   String?
+  tourismTags              String[]                  @default([])
   timezone                 String                    @default("Asia/Kathmandu")
   approximateLatitude      Decimal?                  @db.Decimal(9, 6)
   approximateLongitude     Decimal?                  @db.Decimal(9, 6)
@@ -512,6 +516,9 @@ model Listing {
   fireExtinguisher         Boolean                   @default(false)
   womenFriendly            Boolean                   @default(false)
   familyFriendly           Boolean                   @default(false)
+  trekkingGuideAvailable   Boolean                   @default(false)
+  localGuideAvailable      Boolean                   @default(false)
+  viewCount                Int                       @default(0)
   availabilityStatus       ListingAvailabilityStatus @default(CLOSED)
   availableFrom            DateTime?                 @db.Date
   availableUntil           DateTime?                 @db.Date
@@ -537,7 +544,33 @@ model Listing {
   @@index([country])
   @@index([status])
   @@index([publishedAt])
+  @@index([status, publishedAt])
+  @@index([status, viewCount])
+  @@index([region])
   @@index([approximateLatitude, approximateLongitude])
+}
+
+model SavedSearch {
+  id        String   @id @default(cuid())
+  userId    String
+  name      String
+  query     Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, updatedAt])
+}
+
+model RecentSearch {
+  id        String   @id @default(cuid())
+  userId    String
+  label     String
+  query     Json
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
 }
 
 model ListingPhoto {

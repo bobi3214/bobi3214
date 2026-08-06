@@ -204,8 +204,8 @@ const listings = [
     "Trekking Lodge in Namche Bazaar",
     "Namche Bazaar",
     "A fictional trekking lodge offering a warm common room and mountain hospitality.",
-    27.6766,
-    85.2775,
+    27.8069,
+    86.714,
   ],
   [
     "seed-listing-3",
@@ -222,8 +222,8 @@ const listings = [
     "Mountain View Homestay in Dhampus",
     "Dhampus",
     "A calm hillside homestay with mountain views and shared family meals.",
-    28.238,
-    83.975,
+    28.295,
+    83.817,
   ],
   [
     "seed-listing-5",
@@ -231,8 +231,8 @@ const listings = [
     "Village Homestay in Ghandruk",
     "Ghandruk",
     "A village home introducing guests to local food, trails, and everyday life.",
-    27.671,
-    85.4298,
+    28.377,
+    83.807,
   ],
   [
     "seed-listing-6",
@@ -240,8 +240,8 @@ const listings = [
     "Farm Stay in Bandipur",
     "Bandipur",
     "A fictional working farm stay with gardens, local meals, and hill-town walks.",
-    27.6805,
-    85.3877,
+    27.938,
+    84.406,
   ],
   [
     "seed-listing-7",
@@ -627,6 +627,28 @@ async function main() {
           province: location?.province,
           district: location?.district,
           municipality: location?.municipality,
+          generalArea: `${city} community area`,
+          region:
+            city === "Chitwan"
+              ? "Terai"
+              : city === "Namche Bazaar"
+                ? "Himalayan"
+                : "Hill",
+          tourismTags: title.includes("Trekking")
+            ? ["TREKKING", "MOUNTAINS", "ADVENTURE"]
+            : city === "Chitwan"
+              ? ["WILDLIFE", "NATIONAL_PARKS"]
+              : city === "Pokhara"
+                ? ["LAKES", "ADVENTURE", "BACKPACKING"]
+                : ["CULTURAL_TOURISM", "VILLAGE_TOURISM"],
+          approximateLatitude: latitude,
+          approximateLongitude: longitude,
+          trekkingGuideAvailable:
+            title.includes("Trekking") || city === "Ghandruk",
+          localGuideAvailable: index % 2 === 0,
+          womenFriendly: true,
+          familyFriendly: true,
+          viewCount: (index + 1) * 17,
           availabilityStatus: ListingAvailabilityStatus.ACCEPTING_GUESTS,
         },
         create: {
@@ -642,6 +664,20 @@ async function main() {
           district: location?.district,
           municipality: location?.municipality,
           city,
+          generalArea: `${city} community area`,
+          region:
+            city === "Chitwan"
+              ? "Terai"
+              : city === "Namche Bazaar"
+                ? "Himalayan"
+                : "Hill",
+          tourismTags: title.includes("Trekking")
+            ? ["TREKKING", "MOUNTAINS", "ADVENTURE"]
+            : city === "Chitwan"
+              ? ["WILDLIFE", "NATIONAL_PARKS"]
+              : city === "Pokhara"
+                ? ["LAKES", "ADVENTURE", "BACKPACKING"]
+                : ["CULTURAL_TOURISM", "VILLAGE_TOURISM"],
           approximateLatitude: latitude,
           approximateLongitude: longitude,
           privateAddress: `Private seeded address ${index + 1}`,
@@ -658,6 +694,11 @@ async function main() {
           availabilityStatus: ListingAvailabilityStatus.ACCEPTING_GUESTS,
           firstAidAvailable: true,
           familyFriendly: true,
+          womenFriendly: true,
+          trekkingGuideAvailable:
+            title.includes("Trekking") || city === "Ghandruk",
+          localGuideAvailable: index % 2 === 0,
+          viewCount: (index + 1) * 17,
           publicTransportAvailable: true,
         },
       });

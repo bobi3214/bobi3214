@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ListingGallery } from "@/features/listings/components/listing-gallery";
-import { publicListing } from "@/features/listings/services/listing-service";
+import {
+  publicListing,
+  recordListingView,
+} from "@/features/listings/services/listing-service";
 async function load(slug: string) {
   return publicListing(slug);
 }
@@ -38,6 +41,7 @@ export default async function Page({
 }) {
   const listing = await load((await params).slug);
   if (!listing) notFound();
+  await recordListingView(listing.id);
   const location = [listing.city, listing.district, listing.province, "Nepal"]
     .filter(Boolean)
     .join(", ");
