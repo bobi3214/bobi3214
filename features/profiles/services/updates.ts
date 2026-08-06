@@ -13,6 +13,7 @@ import type {
 } from "../schemas/profile";
 import {
   normalizePlace,
+  normalizeNepalPhone,
   normalizeSocialUrl,
   normalizeUsername,
 } from "../utils/normalization";
@@ -40,13 +41,18 @@ export async function updateGeneralProfile(
       where: { id: profile.id },
       data: {
         bio: input.bio,
-        phone: input.phone,
+        phone: normalizeNepalPhone(input.phone),
         occupation: input.occupation,
         education: input.education,
         gender: input.gender,
         birthDate: input.birthDate ? new Date(input.birthDate) : null,
-        country: normalizePlace(input.country),
+        country: input.country,
+        province: normalizePlace(input.province),
+        district: normalizePlace(input.district),
+        municipality: normalizePlace(input.municipality),
         city: normalizePlace(input.city),
+        wardNumber: input.wardNumber,
+        generalArea: normalizePlace(input.generalArea),
         timezone: input.timezone,
         website: input.website,
       },

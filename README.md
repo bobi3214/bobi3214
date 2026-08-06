@@ -108,7 +108,7 @@ Every public page has a descriptive title, canonical URL, and sitemap entry. Ope
 
 Private profile management lives at `/profile`, with general editing, normalized languages and interests, travel/host preferences, availability, privacy controls, local avatar/cover uploads, and deterministic completion guidance. Public profiles live at `/u/[username]`; server-side projection enforces account status and field visibility. Host-only mutations require the trusted `HOST` or `ADMIN` role.
 
-Local image storage defaults to `uploads` with 5 MB avatar and 10 MB cover limits. Optional server-only variables are `UPLOAD_DIR`, `MAX_AVATAR_SIZE_MB`, and `MAX_COVER_SIZE_MB`. See [profile architecture](docs/profile-system.md), [upload design](docs/file-uploads.md), and [privacy model](docs/privacy-model.md).
+Local image storage defaults to `uploads` with 5 MB avatar and 10 MB cover limits. Optional server-only variables are `UPLOAD_DIR`, `MAX_AVATAR_SIZE_MB`, and `MAX_COVER_SIZE_MB`. See [profile architecture](docs/profile-system.md), [Nepal location model](docs/nepal-location-model.md), [upload design](docs/file-uploads.md), and [profile privacy](docs/profile-privacy.md).
 
 ## Troubleshooting PostgreSQL
 

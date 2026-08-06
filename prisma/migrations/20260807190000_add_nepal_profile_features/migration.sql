@@ -1,0 +1,17 @@
+CREATE TYPE "TrekkingExperience" AS ENUM ('BEGINNER', 'INTERMEDIATE', 'EXPERIENCED', 'ADVANCED');
+CREATE TYPE "TravelStyle" AS ENUM ('BACKPACKER', 'TREKKER', 'CULTURAL_TRAVELER', 'STUDENT', 'VOLUNTEER', 'DIGITAL_NOMAD', 'FAMILY_TRAVELER', 'BUDGET_TRAVELER', 'ADVENTURE_TRAVELER');
+
+ALTER TABLE "HostPreference" ADD COLUMN "acceptsCouples" BOOLEAN NOT NULL DEFAULT true, ADD COLUMN "acceptsDomestic" BOOLEAN NOT NULL DEFAULT true, ADD COLUMN "acceptsInternational" BOOLEAN NOT NULL DEFAULT true, ADD COLUMN "acceptsSoloTravelers" BOOLEAN NOT NULL DEFAULT true, ADD COLUMN "acceptsStudents" BOOLEAN NOT NULL DEFAULT true, ADD COLUMN "acceptsTrekkers" BOOLEAN NOT NULL DEFAULT true, ADD COLUMN "acceptsVolunteers" BOOLEAN NOT NULL DEFAULT true, ADD COLUMN "culturalGuidance" BOOLEAN NOT NULL DEFAULT false, ADD COLUMN "festivalParticipation" BOOLEAN NOT NULL DEFAULT false, ADD COLUMN "foodSharingAvailable" BOOLEAN NOT NULL DEFAULT false, ADD COLUMN "kitchenAccess" BOOLEAN NOT NULL DEFAULT false, ADD COLUMN "trekkingGuidance" BOOLEAN NOT NULL DEFAULT false;
+
+UPDATE "Profile" SET "country" = 'Nepal' WHERE "country" IS NULL;
+UPDATE "Profile" SET "timezone" = 'Asia/Kathmandu' WHERE "timezone" IS NULL;
+
+ALTER TABLE "Profile" ADD COLUMN "communityVolunteering" BOOLEAN NOT NULL DEFAULT false, ADD COLUMN "culturalExchangeInterest" BOOLEAN NOT NULL DEFAULT false, ADD COLUMN "district" TEXT, ADD COLUMN "festivalParticipation" BOOLEAN NOT NULL DEFAULT false, ADD COLUMN "foodSharingInterest" BOOLEAN NOT NULL DEFAULT false, ADD COLUMN "generalArea" TEXT, ADD COLUMN "localCustomsFamiliarity" TEXT, ADD COLUMN "localGuideAvailable" BOOLEAN NOT NULL DEFAULT false, ADD COLUMN "municipality" TEXT, ADD COLUMN "province" TEXT, ADD COLUMN "trekkingRouteFamiliarity" TEXT, ADD COLUMN "villageTourismInterest" BOOLEAN NOT NULL DEFAULT false, ADD COLUMN "wardNumber" INTEGER, ALTER COLUMN "country" SET NOT NULL, ALTER COLUMN "country" SET DEFAULT 'Nepal', ALTER COLUMN "timezone" SET NOT NULL, ALTER COLUMN "timezone" SET DEFAULT 'Asia/Kathmandu';
+
+ALTER TABLE "ProfilePrivacy" ADD COLUMN "birthDate" "ProfileVisibility" NOT NULL DEFAULT 'PRIVATE', ADD COLUMN "culturalInterests" "ProfileVisibility" NOT NULL DEFAULT 'PUBLIC', ADD COLUMN "district" "ProfileVisibility" NOT NULL DEFAULT 'PUBLIC', ADD COLUMN "province" "ProfileVisibility" NOT NULL DEFAULT 'PUBLIC', ADD COLUMN "trekkingExperience" "ProfileVisibility" NOT NULL DEFAULT 'PUBLIC', ADD COLUMN "ward" "ProfileVisibility" NOT NULL DEFAULT 'PRIVATE';
+
+ALTER TABLE "TravelPreference" ADD COLUMN "culturalExchange" BOOLEAN NOT NULL DEFAULT false, ADD COLUMN "festivalExperience" BOOLEAN NOT NULL DEFAULT false, ADD COLUMN "geographyPreference" TEXT, ADD COLUMN "preferredLanguage" TEXT, ADD COLUMN "preferredProvinces" TEXT, ADD COLUMN "trekkingExperience" "TrekkingExperience", ADD COLUMN "trekkingInterest" BOOLEAN NOT NULL DEFAULT false, ADD COLUMN "urbanRuralPreference" TEXT, ADD COLUMN "villageStayInterest" BOOLEAN NOT NULL DEFAULT false;
+
+ALTER TABLE "TravelPreference" ALTER COLUMN "travelStyle" TYPE "TravelStyle" USING (CASE WHEN "travelStyle" IN ('BACKPACKER', 'TREKKER', 'CULTURAL_TRAVELER', 'STUDENT', 'VOLUNTEER', 'DIGITAL_NOMAD', 'FAMILY_TRAVELER', 'BUDGET_TRAVELER', 'ADVENTURE_TRAVELER') THEN "travelStyle"::"TravelStyle" ELSE NULL END);
+
+CREATE INDEX "Profile_province_district_city_idx" ON "Profile"("province", "district", "city");

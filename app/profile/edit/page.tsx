@@ -34,9 +34,22 @@ export default async function Page() {
             education: p?.education ?? "",
             gender: p?.gender ?? null,
             birthDate: p?.birthDate?.toISOString().slice(0, 10) ?? null,
-            country: p?.country ?? "",
+            country: "Nepal",
+            province: p?.province as
+              | "Koshi Province"
+              | "Madhesh Province"
+              | "Bagmati Province"
+              | "Gandaki Province"
+              | "Lumbini Province"
+              | "Karnali Province"
+              | "Sudurpashchim Province"
+              | null,
+            district: p?.district ?? "",
+            municipality: p?.municipality ?? "",
             city: p?.city ?? "",
-            timezone: p?.timezone ?? "",
+            wardNumber: p?.wardNumber ?? null,
+            generalArea: p?.generalArea ?? "",
+            timezone: "Asia/Kathmandu",
             website: p?.website ?? "",
           }}
         />
@@ -63,7 +76,9 @@ export default async function Page() {
                 | "LINKEDIN"
                 | "X"
                 | "YOUTUBE"
-                | "GITHUB",
+                | "GITHUB"
+                | "TIKTOK"
+                | "TRAVEL_BLOG",
               url,
               visibility,
             }),

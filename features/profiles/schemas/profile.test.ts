@@ -73,4 +73,42 @@ describe("profile validation", () => {
       }).success,
     ).toBe(false);
   });
+  it("accepts all seven Nepal provinces and rejects unknown provinces", () => {
+    const provinces = [
+      "Koshi Province",
+      "Madhesh Province",
+      "Bagmati Province",
+      "Gandaki Province",
+      "Lumbini Province",
+      "Karnali Province",
+      "Sudurpashchim Province",
+    ];
+    for (const province of provinces)
+      expect(profileUpdateSchema.safeParse({ ...base, province }).success).toBe(
+        true,
+      );
+    expect(
+      profileUpdateSchema.safeParse({ ...base, province: "Unknown" }).success,
+    ).toBe(false);
+  });
+
+  it("validates Nepal mobile numbers and ward ranges", () => {
+    expect(
+      profileUpdateSchema.safeParse({
+        ...base,
+        phone: "9812345678",
+        wardNumber: 5,
+      }).success,
+    ).toBe(true);
+    expect(
+      profileUpdateSchema.safeParse({ ...base, phone: "+9779712345678" })
+        .success,
+    ).toBe(true);
+    expect(
+      profileUpdateSchema.safeParse({ ...base, phone: "12345" }).success,
+    ).toBe(false);
+    expect(
+      profileUpdateSchema.safeParse({ ...base, wardNumber: 99 }).success,
+    ).toBe(false);
+  });
 });

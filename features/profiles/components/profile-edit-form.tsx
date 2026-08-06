@@ -6,6 +6,7 @@ import { useForm } from "react-hook-form";
 import type { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { profileUpdateSchema } from "../schemas/profile";
+import { NEPAL_PROVINCES } from "../constants/profile";
 type Values = z.input<typeof profileUpdateSchema>;
 const fields = [
   ["displayName", "Display name"],
@@ -14,7 +15,10 @@ const fields = [
   ["occupation", "Occupation"],
   ["education", "Education"],
   ["country", "Country"],
+  ["district", "District"],
+  ["municipality", "Municipality / rural municipality"],
   ["city", "City"],
+  ["generalArea", "General area (kept private)"],
   ["timezone", "Time zone"],
   ["website", "Website"],
 ] as const;
@@ -67,6 +71,34 @@ export function ProfileEditForm({ defaults }: { defaults: Values }) {
             )}
           </label>
         ))}
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <label className="grid gap-1.5 text-sm font-medium">
+          Province
+          <select
+            {...register("province")}
+            className="border-input bg-background rounded-xl border px-3 py-2.5"
+          >
+            <option value="">Select a province</option>
+            {NEPAL_PROVINCES.map((province) => (
+              <option key={province} value={province}>
+                {province}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="grid gap-1.5 text-sm font-medium">
+          Ward number (private)
+          <input
+            type="number"
+            min="1"
+            max="35"
+            {...register("wardNumber", {
+              setValueAs: (value) => (value === "" ? null : Number(value)),
+            })}
+            className="border-input bg-background rounded-xl border px-3 py-2.5"
+          />
+        </label>
       </div>
       <label className="grid gap-1.5 text-sm font-medium">
         Biography

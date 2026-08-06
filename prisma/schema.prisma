@@ -128,6 +128,25 @@ enum ProfileAvailability {
   TRAVELING
 }
 
+enum TrekkingExperience {
+  BEGINNER
+  INTERMEDIATE
+  EXPERIENCED
+  ADVANCED
+}
+
+enum TravelStyle {
+  BACKPACKER
+  TREKKER
+  CULTURAL_TRAVELER
+  STUDENT
+  VOLUNTEER
+  DIGITAL_NOMAD
+  FAMILY_TRAVELER
+  BUDGET_TRAVELER
+  ADVENTURE_TRAVELER
+}
+
 enum AvailabilityType {
   AVAILABLE
   UNAVAILABLE
@@ -183,38 +202,52 @@ model User {
 }
 
 model Profile {
-  id               String              @id @default(cuid())
-  userId           String              @unique
-  bio              String?
-  profilePhoto     String?
-  coverPhoto       String?
-  phone            String?
-  occupation       String?
-  education        String?
-  gender           Gender?
-  birthDate        DateTime?           @db.Date
-  country          String?
-  city             String?
-  timezone         String?
-  website          String?
-  privateAddress   String?
-  privateLatitude  Decimal?            @db.Decimal(9, 6)
-  privateLongitude Decimal?            @db.Decimal(9, 6)
-  hostingStatus    HostingStatus       @default(NOT_HOSTING)
-  availability     ProfileAvailability @default(NOT_AVAILABLE)
-  availabilityNote String?
-  availableFrom    DateTime?           @db.Date
-  availableUntil   DateTime?           @db.Date
-  createdAt        DateTime            @default(now())
-  updatedAt        DateTime            @updatedAt
-  user             User                @relation(fields: [userId], references: [id], onDelete: Cascade)
-  languages        UserLanguage[]
-  interests        UserInterest[]
-  socialLinks      SocialLink[]
-  travelPreference TravelPreference?
-  hostPreference   HostPreference?
-  privacy          ProfilePrivacy?
+  id                       String              @id @default(cuid())
+  userId                   String              @unique
+  bio                      String?
+  profilePhoto             String?
+  coverPhoto               String?
+  phone                    String?
+  occupation               String?
+  education                String?
+  gender                   Gender?
+  birthDate                DateTime?           @db.Date
+  country                  String              @default("Nepal")
+  province                 String?
+  district                 String?
+  municipality             String?
+  city                     String?
+  wardNumber               Int?
+  generalArea              String?
+  timezone                 String              @default("Asia/Kathmandu")
+  website                  String?
+  privateAddress           String?
+  privateLatitude          Decimal?            @db.Decimal(9, 6)
+  privateLongitude         Decimal?            @db.Decimal(9, 6)
+  hostingStatus            HostingStatus       @default(NOT_HOSTING)
+  availability             ProfileAvailability @default(NOT_AVAILABLE)
+  availabilityNote         String?
+  availableFrom            DateTime?           @db.Date
+  availableUntil           DateTime?           @db.Date
+  culturalExchangeInterest Boolean             @default(false)
+  localCustomsFamiliarity  String?
+  festivalParticipation    Boolean             @default(false)
+  foodSharingInterest      Boolean             @default(false)
+  villageTourismInterest   Boolean             @default(false)
+  localGuideAvailable      Boolean             @default(false)
+  trekkingRouteFamiliarity String?
+  communityVolunteering    Boolean             @default(false)
+  createdAt                DateTime            @default(now())
+  updatedAt                DateTime            @updatedAt
+  user                     User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  languages                UserLanguage[]
+  interests                UserInterest[]
+  socialLinks              SocialLink[]
+  travelPreference         TravelPreference?
+  hostPreference           HostPreference?
+  privacy                  ProfilePrivacy?
 
+  @@index([province, district, city])
   @@index([city, country])
   @@index([country])
 }
@@ -268,10 +301,15 @@ model SocialLink {
 }
 
 model TravelPreference {
-  id                    String  @id @default(cuid())
-  profileId             String  @unique
+  id                    String              @id @default(cuid())
+  profileId             String              @unique
   preferredDestinations String?
-  travelStyle           String?
+  preferredProvinces    String?
+  geographyPreference   String?
+  urbanRuralPreference  String?
+  trekkingInterest      Boolean             @default(false)
+  trekkingExperience    TrekkingExperience?
+  travelStyle           TravelStyle?
   dietaryNeeds          String?
   accessibilityNeeds    String?
   tripPace              String?
@@ -280,10 +318,14 @@ model TravelPreference {
   drinkingPreference    String?
   petComfort            String?
   communicationStyle    String?
+  preferredLanguage     String?
+  culturalExchange      Boolean             @default(false)
+  villageStayInterest   Boolean             @default(false)
+  festivalExperience    Boolean             @default(false)
   travelCompanions      String?
   maximumStayDays       Int?
   notes                 String?
-  profile               Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  profile               Profile             @relation(fields: [profileId], references: [id], onDelete: Cascade)
 }
 
 model HostPreference {
@@ -297,6 +339,18 @@ model HostPreference {
   maximumStay           Int?
   minimumNoticeDays     Int?
   preferredGuestCount   Int?
+  acceptsSoloTravelers  Boolean @default(true)
+  acceptsCouples        Boolean @default(true)
+  acceptsInternational  Boolean @default(true)
+  acceptsDomestic       Boolean @default(true)
+  acceptsTrekkers       Boolean @default(true)
+  acceptsVolunteers     Boolean @default(true)
+  acceptsStudents       Boolean @default(true)
+  foodSharingAvailable  Boolean @default(false)
+  kitchenAccess         Boolean @default(false)
+  culturalGuidance      Boolean @default(false)
+  trekkingGuidance      Boolean @default(false)
+  festivalParticipation Boolean @default(false)
   drinkingRules         String?
   petRules              String?
   accessibilityDetails  String?
@@ -312,6 +366,10 @@ model ProfilePrivacy {
   discoverability    ProfileVisibility @default(PUBLIC)
   fullName           ProfileVisibility @default(PUBLIC)
   city               ProfileVisibility @default(PUBLIC)
+  province           ProfileVisibility @default(PUBLIC)
+  district           ProfileVisibility @default(PUBLIC)
+  ward               ProfileVisibility @default(PRIVATE)
+  birthDate          ProfileVisibility @default(PRIVATE)
   country            ProfileVisibility @default(PUBLIC)
   age                ProfileVisibility @default(PRIVATE)
   phone              ProfileVisibility @default(PRIVATE)
@@ -324,6 +382,8 @@ model ProfilePrivacy {
   travelPreferences  ProfileVisibility @default(MEMBERS_ONLY)
   hostingPreferences ProfileVisibility @default(PUBLIC)
   availability       ProfileVisibility @default(PUBLIC)
+  culturalInterests  ProfileVisibility @default(PUBLIC)
+  trekkingExperience ProfileVisibility @default(PUBLIC)
   createdAt          DateTime          @default(now())
   updatedAt          DateTime          @updatedAt
   profile            Profile           @relation(fields: [profileId], references: [id], onDelete: Cascade)

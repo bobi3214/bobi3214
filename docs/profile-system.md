@@ -11,3 +11,9 @@ Completion is computed, not persisted. Weighted inputs are avatar, cover, biogra
 Endpoints include `GET/PATCH /api/profile`, preference and privacy `GET/PATCH` routes, language/interest/social-link `GET/PUT` routes, avatar and cover `POST/DELETE` routes, and `GET /api/users/[username]`.
 
 Listing creation, bookings, reviews, verification evidence submission, role upgrades, and moderation remain future work.
+
+## Nepal-first extensions
+
+Profiles default to Nepal and `Asia/Kathmandu`, support all seven provinces plus district, municipality, city, private ward/general-area data, trekking experience, Nepal-oriented travel styles, cultural exchange preferences, and host compatibility settings. Nepal mobile numbers beginning with 97 or 98 are normalized to `+977` storage. The public location is limited to city, district, province, and Nepal.
+
+Completion returns `completionPercentage`, `missingItems`, and up to three `recommendedNextSteps`. It does not require a phone number and does not represent identity verification.

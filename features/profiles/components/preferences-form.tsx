@@ -36,6 +36,11 @@ export function PreferencesForm({
       await axios.patch("/api/profile/preferences", {
         travel: {
           preferredDestinations: null,
+          preferredProvinces: null,
+          geographyPreference: null,
+          urbanRuralPreference: null,
+          trekkingInterest: false,
+          trekkingExperience: null,
           travelStyle: null,
           tripPace: null,
           preferredActivities: null,
@@ -45,6 +50,10 @@ export function PreferencesForm({
           accessibilityNeeds: null,
           dietaryNeeds: null,
           communicationStyle: null,
+          preferredLanguage: null,
+          culturalExchange: false,
+          villageStayInterest: false,
+          festivalExperience: false,
           travelCompanions: null,
           maximumStayDays: null,
           notes: null,
@@ -56,6 +65,18 @@ export function PreferencesForm({
               acceptsChildren: true,
               acceptsPets: false,
               acceptsSmokers: false,
+              acceptsSoloTravelers: true,
+              acceptsCouples: true,
+              acceptsInternational: true,
+              acceptsDomestic: true,
+              acceptsTrekkers: true,
+              acceptsVolunteers: true,
+              acceptsStudents: true,
+              foodSharingAvailable: false,
+              kitchenAccess: false,
+              culturalGuidance: false,
+              trekkingGuidance: false,
+              festivalParticipation: false,
               minimumStay: null,
               maximumStay: null,
               minimumNoticeDays: null,
@@ -91,7 +112,9 @@ export function PreferencesForm({
         </legend>
         {[
           ["preferredDestinations", "Preferred destinations"],
-          ["travelStyle", "Travel style"],
+          ["preferredProvinces", "Preferred provinces"],
+          ["geographyPreference", "Mountain, hill, or Terai preference"],
+          ["urbanRuralPreference", "Urban or rural preference"],
           ["tripPace", "Trip pace"],
           ["preferredActivities", "Preferred activities"],
           ["smokingPreference", "Smoking preference"],
@@ -100,6 +123,7 @@ export function PreferencesForm({
           ["dietaryNeeds", "Dietary preferences"],
           ["accessibilityNeeds", "Accessibility needs"],
           ["communicationStyle", "Communication style"],
+          ["preferredLanguage", "Preferred communication language"],
           ["travelCompanions", "Travel companions"],
           ["notes", "Travel notes"],
         ].map(([k, l]) => (
@@ -112,6 +136,69 @@ export function PreferencesForm({
             />
           </label>
         ))}
+        <div className="grid gap-3 sm:grid-cols-3">
+          {[
+            ["trekkingInterest", "Interested in trekking"],
+            ["culturalExchange", "Cultural exchange"],
+            ["villageStayInterest", "Village stays"],
+            ["festivalExperience", "Festival experiences"],
+          ].map(([key, label]) => (
+            <label key={key} className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={Boolean(travel[key])}
+                onChange={(event) =>
+                  set(travel, setTravel, key, event.target.checked)
+                }
+              />
+              {label}
+            </label>
+          ))}
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className="grid gap-1 text-sm font-medium">
+            Travel style
+            <select
+              className={inputClass}
+              value={String(travel.travelStyle ?? "")}
+              onChange={(e) =>
+                set(travel, setTravel, "travelStyle", e.target.value)
+              }
+            >
+              <option value="">Select</option>
+              {[
+                "BACKPACKER",
+                "TREKKER",
+                "CULTURAL_TRAVELER",
+                "STUDENT",
+                "VOLUNTEER",
+                "DIGITAL_NOMAD",
+                "FAMILY_TRAVELER",
+                "BUDGET_TRAVELER",
+                "ADVENTURE_TRAVELER",
+              ].map((value) => (
+                <option key={value}>{value}</option>
+              ))}
+            </select>
+          </label>
+          <label className="grid gap-1 text-sm font-medium">
+            Trekking experience
+            <select
+              className={inputClass}
+              value={String(travel.trekkingExperience ?? "")}
+              onChange={(e) =>
+                set(travel, setTravel, "trekkingExperience", e.target.value)
+              }
+            >
+              <option value="">Select</option>
+              {["BEGINNER", "INTERMEDIATE", "EXPERIENCED", "ADVANCED"].map(
+                (value) => (
+                  <option key={value}>{value}</option>
+                ),
+              )}
+            </select>
+          </label>
+        </div>
         <label className="grid gap-1 text-sm font-medium">
           Maximum intended stay (days)
           <input
@@ -155,6 +242,18 @@ export function PreferencesForm({
               ["acceptsChildren", "Suitable for children"],
               ["acceptsPets", "Guests may bring pets"],
               ["acceptsSmokers", "Smoking permitted"],
+              ["acceptsSoloTravelers", "Accepts solo travelers"],
+              ["acceptsCouples", "Accepts couples"],
+              ["acceptsInternational", "Accepts international travelers"],
+              ["acceptsDomestic", "Accepts domestic travelers"],
+              ["acceptsTrekkers", "Accepts trekkers"],
+              ["acceptsVolunteers", "Accepts volunteers"],
+              ["acceptsStudents", "Accepts students"],
+              ["foodSharingAvailable", "Food sharing available"],
+              ["kitchenAccess", "Kitchen access"],
+              ["culturalGuidance", "Cultural guidance"],
+              ["trekkingGuidance", "Trekking guidance"],
+              ["festivalParticipation", "Festival participation"],
             ].map(([key, label]) => (
               <label key={key} className="flex items-center gap-2 text-sm">
                 <input

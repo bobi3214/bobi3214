@@ -65,7 +65,9 @@ export default async function Page({
         username={String(p.username)}
         avatar={typeof p.avatar === "string" ? p.avatar : null}
         cover={typeof p.coverPhoto === "string" ? p.coverPhoto : null}
-        location={[p.city, p.country].filter(Boolean).join(", ")}
+        location={[p.city, p.district, p.province, p.country]
+          .filter(Boolean)
+          .join(", ")}
         role={String(p.role)}
         verified={Array.isArray(p.verifications) && p.verifications.length > 0}
       />

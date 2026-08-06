@@ -24,6 +24,8 @@ export function projectPublicProfile<T extends Record<string, unknown>>(
     displayName: "fullName",
     city: "city",
     country: "country",
+    province: "province",
+    district: "district",
     age: "age",
     phone: "phone",
     occupation: "occupation",
@@ -35,6 +37,8 @@ export function projectPublicProfile<T extends Record<string, unknown>>(
     travelPreference: "travelPreferences",
     hostPreference: "hostingPreferences",
     availability: "availability",
+    culturalInterests: "culturalInterests",
+    trekkingExperience: "trekkingExperience",
   };
   for (const [field, setting] of Object.entries(fields))
     if (canSeeVisibility(privacy[setting], authenticated, owner, admin))

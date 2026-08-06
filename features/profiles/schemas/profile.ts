@@ -4,6 +4,8 @@ import {
   LanguageProficiency,
   ProfileAvailability,
   ProfileVisibility,
+  TravelStyle,
+  TrekkingExperience,
 } from "@/generated/prisma/enums";
 import {
   ALLOWED_IMAGE_TYPES,
@@ -13,6 +15,7 @@ import {
   MAX_LANGUAGES,
   MAX_SOCIAL_LINKS,
   socialPlatforms,
+  NEPAL_PROVINCES,
 } from "../constants/profile";
 
 const optionalText = (max: number) =>
@@ -49,16 +52,22 @@ export const profileUpdateSchema = z
     username: usernameSchema,
     bio: optionalText(600),
     phone: optionalText(30).refine(
-      (v) => !v || /^\+?[0-9 ()-]{7,30}$/.test(v),
-      "Enter a valid phone number",
+      (v) =>
+        !v || /^(?:(?:\+977)?(?:97|98)\d{8})$/.test(v.replace(/[ -]/g, "")),
+      "Use a Nepal mobile number beginning with 97 or 98",
     ),
     occupation: optionalText(100),
     education: optionalText(140),
     gender: z.enum(Gender).optional().nullable(),
     birthDate: z.iso.date().optional().nullable(),
-    country: optionalText(80),
+    country: z.literal("Nepal").default("Nepal"),
+    province: z.enum(NEPAL_PROVINCES).optional().nullable(),
+    district: optionalText(80),
+    municipality: optionalText(100),
     city: optionalText(80),
-    timezone: optionalText(80),
+    wardNumber: z.number().int().min(1).max(35).optional().nullable(),
+    generalArea: optionalText(120),
+    timezone: z.literal("Asia/Kathmandu").default("Asia/Kathmandu"),
     website: safeUrl
       .optional()
       .nullable()
@@ -122,7 +131,12 @@ export const preferencesSchema = z
     travel: z
       .object({
         preferredDestinations: optionalText(300),
-        travelStyle: optionalText(100),
+        preferredProvinces: optionalText(300),
+        geographyPreference: optionalText(100),
+        urbanRuralPreference: optionalText(100),
+        trekkingInterest: z.boolean(),
+        trekkingExperience: z.enum(TrekkingExperience).optional().nullable(),
+        travelStyle: z.enum(TravelStyle).optional().nullable(),
         tripPace: optionalText(100),
         preferredActivities: optionalText(300),
         smokingPreference: optionalText(100),
@@ -131,6 +145,10 @@ export const preferencesSchema = z
         accessibilityNeeds: optionalText(500),
         dietaryNeeds: optionalText(300),
         communicationStyle: optionalText(150),
+        preferredLanguage: optionalText(80),
+        culturalExchange: z.boolean(),
+        villageStayInterest: z.boolean(),
+        festivalExperience: z.boolean(),
         travelCompanions: optionalText(100),
         maximumStayDays: z.number().int().min(1).max(365).optional().nullable(),
         notes: optionalText(1000),
@@ -142,6 +160,18 @@ export const preferencesSchema = z
         acceptsChildren: z.boolean(),
         acceptsPets: z.boolean(),
         acceptsSmokers: z.boolean(),
+        acceptsSoloTravelers: z.boolean(),
+        acceptsCouples: z.boolean(),
+        acceptsInternational: z.boolean(),
+        acceptsDomestic: z.boolean(),
+        acceptsTrekkers: z.boolean(),
+        acceptsVolunteers: z.boolean(),
+        acceptsStudents: z.boolean(),
+        foodSharingAvailable: z.boolean(),
+        kitchenAccess: z.boolean(),
+        culturalGuidance: z.boolean(),
+        trekkingGuidance: z.boolean(),
+        festivalParticipation: z.boolean(),
         minimumStay: z.number().int().min(1).max(365).optional().nullable(),
         maximumStay: z.number().int().min(1).max(365).optional().nullable(),
         minimumNoticeDays: z
@@ -190,6 +220,10 @@ export const privacySchema = z
     fullName: visibility,
     city: visibility,
     country: visibility,
+    province: visibility,
+    district: visibility,
+    ward: visibility,
+    birthDate: visibility,
     age: visibility,
     phone: visibility,
     occupation: visibility,
@@ -201,6 +235,8 @@ export const privacySchema = z
     travelPreferences: visibility,
     hostingPreferences: visibility,
     availability: visibility,
+    culturalInterests: visibility,
+    trekkingExperience: visibility,
   })
   .strict();
 

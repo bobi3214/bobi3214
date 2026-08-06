@@ -6,6 +6,10 @@ describe("public projection", () => {
     fullName: ProfileVisibility.PUBLIC,
     city: ProfileVisibility.MEMBERS_ONLY,
     country: ProfileVisibility.PUBLIC,
+    province: ProfileVisibility.PUBLIC,
+    district: ProfileVisibility.PUBLIC,
+    ward: ProfileVisibility.PRIVATE,
+    birthDate: ProfileVisibility.PRIVATE,
     age: ProfileVisibility.PRIVATE,
     phone: ProfileVisibility.PRIVATE,
     occupation: ProfileVisibility.PUBLIC,
@@ -17,6 +21,8 @@ describe("public projection", () => {
     travelPreferences: ProfileVisibility.MEMBERS_ONLY,
     hostingPreferences: ProfileVisibility.PUBLIC,
     availability: ProfileVisibility.PUBLIC,
+    culturalInterests: ProfileVisibility.PUBLIC,
+    trekkingExperience: ProfileVisibility.PUBLIC,
   };
   const record = {
     id: "p",
@@ -32,6 +38,10 @@ describe("public projection", () => {
     city: "Lalitpur",
     country: "Nepal",
     phone: "private",
+    wardNumber: 5,
+    generalArea: "Private neighborhood",
+    privateLatitude: 27.7,
+    privateLongitude: 85.3,
     age: 30,
   };
   it("does not expose private fields", () => {
@@ -40,6 +50,10 @@ describe("public projection", () => {
     expect(out.age).toBeUndefined();
     expect(out.city).toBeUndefined();
     expect(out.country).toBe("Nepal");
+    expect(out.wardNumber).toBeUndefined();
+    expect(out.generalArea).toBeUndefined();
+    expect(out.privateLatitude).toBeUndefined();
+    expect(out.privateLongitude).toBeUndefined();
   });
   it("allows owner private access", () => {
     const out = projectPublicProfile(record, privacy, {

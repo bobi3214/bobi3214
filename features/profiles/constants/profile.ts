@@ -17,4 +17,45 @@ export const socialPlatforms = [
   "X",
   "YOUTUBE",
   "GITHUB",
+  "TIKTOK",
+  "TRAVEL_BLOG",
 ] as const;
+
+export const NEPAL_PROVINCES = [
+  "Koshi Province",
+  "Madhesh Province",
+  "Bagmati Province",
+  "Gandaki Province",
+  "Lumbini Province",
+  "Karnali Province",
+  "Sudurpashchim Province",
+] as const;
+
+export const NEPAL_MAJOR_LOCATIONS = [
+  "Kathmandu",
+  "Pokhara",
+  "Lalitpur",
+  "Bhaktapur",
+  "Bharatpur",
+  "Chitwan",
+  "Butwal",
+  "Dharan",
+  "Biratnagar",
+  "Janakpur",
+  "Hetauda",
+  "Nepalgunj",
+  "Dhangadhi",
+  "Birgunj",
+  "Bandipur",
+  "Gorkha",
+  "Ilam",
+  "Lumbini",
+  "Jomsom",
+  "Namche Bazaar",
+  "Lukla",
+  "Tansen",
+  "Nagarkot",
+] as const;
+
+export const NEPAL_TIMEZONE = "Asia/Kathmandu";
+export const DEFAULT_COUNTRY = "Nepal";

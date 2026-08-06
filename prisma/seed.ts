@@ -15,6 +15,7 @@ import {
   ReviewType,
   UserRole,
   UserStatus,
+  TravelStyle,
   VerificationStatus,
   VerificationType,
 } from "../generated/prisma/client";
@@ -121,6 +122,37 @@ const users = [
     Gender.MALE,
   ],
 ] as const;
+
+const nepalLocations: Record<
+  string,
+  { province: string; district: string; municipality: string }
+> = {
+  Kathmandu: {
+    province: "Bagmati Province",
+    district: "Kathmandu",
+    municipality: "Kathmandu Metropolitan City",
+  },
+  Lalitpur: {
+    province: "Bagmati Province",
+    district: "Lalitpur",
+    municipality: "Lalitpur Metropolitan City",
+  },
+  Bhaktapur: {
+    province: "Bagmati Province",
+    district: "Bhaktapur",
+    municipality: "Bhaktapur Municipality",
+  },
+  Chitwan: {
+    province: "Bagmati Province",
+    district: "Chitwan",
+    municipality: "Bharatpur Metropolitan City",
+  },
+  Pokhara: {
+    province: "Gandaki Province",
+    district: "Kaski",
+    municipality: "Pokhara Metropolitan City",
+  },
+};
 
 const amenityNames = [
   "Wi-Fi",
@@ -256,6 +288,21 @@ async function main() {
       ["seed-lang-bho", "Bhojpuri", "bho"],
       ["seed-lang-es", "Spanish", "es"],
       ["seed-lang-fr", "French", "fr"],
+      ["seed-lang-tharu", "Tharu", "tharu"],
+      ["seed-lang-tamang", "Tamang", "taj"],
+      ["seed-lang-gurung", "Gurung", "gvr"],
+      ["seed-lang-magar", "Magar", "mgp"],
+      ["seed-lang-sherpa", "Sherpa", "xsr"],
+      ["seed-lang-rai", "Rai", "rai"],
+      ["seed-lang-limbu", "Limbu", "lif"],
+      ["seed-lang-doteli", "Doteli", "dty"],
+      ["seed-lang-awadhi", "Awadhi", "awa"],
+      ["seed-lang-ur", "Urdu", "ur"],
+      ["seed-lang-bo", "Tibetan", "bo"],
+      ["seed-lang-de", "German", "de"],
+      ["seed-lang-zh", "Chinese", "zh"],
+      ["seed-lang-ja", "Japanese", "ja"],
+      ["seed-lang-ko", "Korean", "ko"],
     ] as const;
     for (const [id, name, code] of languages) {
       await tx.language.upsert({
@@ -282,6 +329,35 @@ async function main() {
       ["seed-interest-languages", "Languages", "languages"],
       ["seed-interest-meditation", "Meditation", "meditation"],
       ["seed-interest-adventure", "Adventure", "adventure"],
+      ["seed-interest-mountaineering", "Mountaineering", "mountaineering"],
+      ["seed-interest-camping", "Camping", "camping"],
+      ["seed-interest-backpacking", "Backpacking", "backpacking"],
+      ["seed-interest-village", "Village tourism", "village-tourism"],
+      ["seed-interest-homestay", "Homestay culture", "homestay-culture"],
+      ["seed-interest-festivals", "Local festivals", "local-festivals"],
+      ["seed-interest-yoga", "Yoga", "yoga"],
+      ["seed-interest-buddhism", "Buddhism", "buddhism"],
+      ["seed-interest-hindu", "Hindu culture", "hindu-culture"],
+      ["seed-interest-community", "Community service", "community-service"],
+      ["seed-interest-folk", "Folk music", "folk-music"],
+      ["seed-interest-dance", "Traditional dance", "traditional-dance"],
+      ["seed-interest-history", "History", "history"],
+      ["seed-interest-architecture", "Architecture", "architecture"],
+      ["seed-interest-temples", "Temples", "temples"],
+      ["seed-interest-monasteries", "Monasteries", "monasteries"],
+      ["seed-interest-education", "Education", "education"],
+      ["seed-interest-agriculture", "Agriculture", "agriculture"],
+      [
+        "seed-interest-sustainable",
+        "Sustainable tourism",
+        "sustainable-tourism",
+      ],
+      ["seed-interest-cycling", "Cycling", "cycling"],
+      ["seed-interest-paragliding", "Paragliding", "paragliding"],
+      ["seed-interest-rafting", "Rafting", "rafting"],
+      ["seed-interest-motorbike", "Motorbike travel", "motorbike-travel"],
+      ["seed-interest-football", "Football", "football"],
+      ["seed-interest-cricket", "Cricket", "cricket"],
     ] as const;
     for (const [id, name, slug] of interests) {
       await tx.interest.upsert({
@@ -300,6 +376,18 @@ async function main() {
       select: { id: true, userId: true },
     });
     for (const profile of profiles) {
+      const seededUser = users.find(([id]) => id === profile.userId);
+      const location = seededUser ? nepalLocations[seededUser[5]] : undefined;
+      if (location)
+        await tx.profile.update({
+          where: { id: profile.id },
+          data: {
+            country: "Nepal",
+            timezone: "Asia/Kathmandu",
+            city: seededUser?.[5],
+            ...location,
+          },
+        });
       await tx.userLanguage.upsert({
         where: {
           profileId_languageId: {
@@ -350,7 +438,7 @@ async function main() {
         create: {
           profileId: profile.id,
           preferredDestinations: "Himalayan towns and South Asia",
-          travelStyle: "Community-focused and unhurried",
+          travelStyle: TravelStyle.CULTURAL_TRAVELER,
           tripPace: "Slow",
           preferredActivities: "Local food, walking, and cultural exchange",
           communicationStyle: "Clear and friendly",

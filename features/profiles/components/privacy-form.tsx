@@ -8,6 +8,10 @@ const fields = [
   "fullName",
   "city",
   "country",
+  "province",
+  "district",
+  "ward",
+  "birthDate",
   "age",
   "phone",
   "occupation",
@@ -19,6 +23,8 @@ const fields = [
   "travelPreferences",
   "hostingPreferences",
   "availability",
+  "culturalInterests",
+  "trekkingExperience",
 ] as const;
 type Field = (typeof fields)[number];
 type Visibility = "PUBLIC" | "MEMBERS_ONLY" | "PRIVATE";

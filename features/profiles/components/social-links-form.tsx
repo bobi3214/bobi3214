@@ -10,6 +10,8 @@ const platforms = [
   "X",
   "YOUTUBE",
   "GITHUB",
+  "TIKTOK",
+  "TRAVEL_BLOG",
 ] as const;
 type LinkValue = {
   platform: (typeof platforms)[number];

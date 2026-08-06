@@ -7,6 +7,10 @@ const defaults = {
   fullName: "PUBLIC",
   city: "PUBLIC",
   country: "PUBLIC",
+  province: "PUBLIC",
+  district: "PUBLIC",
+  ward: "PRIVATE",
+  birthDate: "PRIVATE",
   age: "PRIVATE",
   phone: "PRIVATE",
   occupation: "PUBLIC",
@@ -18,6 +22,8 @@ const defaults = {
   travelPreferences: "MEMBERS_ONLY",
   hostingPreferences: "PUBLIC",
   availability: "PUBLIC",
+  culturalInterests: "PUBLIC",
+  trekkingExperience: "PUBLIC",
 } as const;
 export default async function Page() {
   const u = await requireVerifiedUser("/profile/privacy");
