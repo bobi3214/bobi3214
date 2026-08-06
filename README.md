@@ -33,7 +33,7 @@ DATABASE_URL=postgresql://postgres:postgres@localhost:5432/atithi
 DIRECT_URL=postgresql://postgres:postgres@localhost:5432/atithi
 ```
 
-`DATABASE_URL` is used by the application runtime; `DIRECT_URL` is used by Prisma CLI migrations. Both are server-only and must never be prefixed with `NEXT_PUBLIC_` or committed with real credentials.
+`DATABASE_URL` is used by the application runtime; `DIRECT_URL` is used by Prisma CLI migrations. Prisma's configuration loads the same Next.js environment-file precedence, including `.env.local`. Both variables are server-only and must never be prefixed with `NEXT_PUBLIC_` or committed with real credentials.
 
 ## Database commands
 
