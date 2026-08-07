@@ -35,3 +35,20 @@ export function passwordResetEmail(
     html: `<p>Namaste ${safeName},</p><p>Reset your password within ${expiresMinutes} minutes:</p><p><a href="${safeUrl}">Reset password</a></p>`,
   };
 }
+
+export function notificationEmail(
+  name: string,
+  title: string,
+  message: string,
+  url: string,
+) {
+  const safeName = escapeHtml(name);
+  const safeTitle = escapeHtml(title);
+  const safeMessage = escapeHtml(message);
+  const safeUrl = escapeHtml(url);
+  return {
+    subject: `Atithi: ${title}`,
+    text: `Namaste ${name},\n\n${title}\n${message}\n\nOpen Atithi: ${url}`,
+    html: `<p>Namaste ${safeName},</p><h2>${safeTitle}</h2><p>${safeMessage}</p><p><a href="${safeUrl}">Open Atithi</a></p>`,
+  };
+}

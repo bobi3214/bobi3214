@@ -15,6 +15,7 @@ import { LogoutButton } from "@/components/logout-button";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { NotificationBell } from "@/features/notifications/components/notification-bell";
 
 const links = [
   { href: "/explore", label: "Explore" },
@@ -66,6 +67,7 @@ export function Navbar({
           <ThemeToggle />
           {user ? (
             <>
+              <NotificationBell />
               {user.role === "HOST" && (
                 <Link
                   href="/host/dashboard"
@@ -181,6 +183,13 @@ export function Navbar({
             <div className="border-border my-3 border-t" />
             {user ? (
               <>
+                <Link
+                  href="/notifications"
+                  onClick={() => setOpen(false)}
+                  className="hover:bg-muted rounded-xl px-3 py-3 font-medium"
+                >
+                  Notifications
+                </Link>
                 <div className="text-muted-foreground mb-2 flex items-center gap-3 px-3 text-sm">
                   <span className="bg-secondary text-secondary-foreground grid size-9 place-items-center rounded-full font-bold">
                     {initials}

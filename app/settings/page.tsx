@@ -2,6 +2,7 @@ import { ConnectedAccounts } from "@/features/auth/components/connected-accounts
 import { getConnectedAccounts } from "@/features/auth/services/connected-accounts";
 import { requireVerifiedUser } from "@/lib/auth/current-user";
 import { serverEnv } from "@/lib/env/server";
+import Link from "next/link";
 
 export default async function Page({
   searchParams,
@@ -38,6 +39,15 @@ export default async function Page({
           serverEnv.AUTH_GOOGLE_ID && serverEnv.AUTH_GOOGLE_SECRET,
         )}
       />
+      <Link
+        href="/settings/notifications"
+        className="border-border bg-card rounded-3xl border p-6"
+      >
+        <strong className="text-lg">Notification preferences</strong>
+        <p className="text-muted-foreground mt-1 text-sm">
+          Choose in-app and email updates.
+        </p>
+      </Link>
     </main>
   );
 }

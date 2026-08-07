@@ -10,6 +10,7 @@ import { SOCKET_EVENTS, type Ack } from "./events";
 import { registerSocketServer } from "./hub";
 import { connectPresence, disconnectPresence, isOnline } from "./presence";
 import { conversationRoom, userRoom } from "./rooms";
+import { socketPrisma } from "./database";
 import {
   socketMarkRead,
   socketMembership,
@@ -80,16 +81,29 @@ export function initializeSocketServer(server: HttpServer) {
         if (!parsed.success || !conversationId)
           return ack?.({ ok: false, error: "Invalid message" });
         try {
-          const message = await socketSendMessage(
+          const result = await socketSendMessage(
             userId,
             conversationId,
             parsed.data,
           );
           io.to(conversationRoom(conversationId)).emit(
             SOCKET_EVENTS.MESSAGE_NEW,
-            message,
+            result.message,
           );
-          ack?.({ ok: true, data: message });
+          for (const { recipientId, notification } of result.notifications) {
+            io.to(userRoom(recipientId)).emit(
+              SOCKET_EVENTS.NOTIFICATION_NEW,
+              notification,
+            );
+            const count = await socketPrisma.notification.count({
+              where: { recipientId, isRead: false },
+            });
+            io.to(userRoom(recipientId)).emit(
+              SOCKET_EVENTS.NOTIFICATION_COUNT,
+              { count },
+            );
+          }
+          ack?.({ ok: true, data: result.message });
         } catch {
           ack?.({ ok: false, error: "Message could not be sent" });
         }

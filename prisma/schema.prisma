@@ -117,6 +117,15 @@ enum NotificationType {
   HOST_APPLICATION_APPROVED
   HOST_APPLICATION_REJECTED
   HOST_APPLICATION_WITHDRAWN
+  STAY_REQUEST_CREATED
+  STAY_REQUEST_APPROVED
+  STAY_REQUEST_DECLINED
+  STAY_REQUEST_CANCELLED
+  TRIP_UPCOMING
+  TRIP_CANCELLED
+  TRIP_COMPLETED
+  MESSAGE_RECEIVED
+  PROFILE_REMINDER
 }
 
 enum ReviewType {
@@ -254,6 +263,7 @@ model User {
   reviewsReceived          Review[]                  @relation("ReviewReviewee")
   wishlists                Wishlist[]
   notifications            Notification[]
+  notificationPreference   NotificationPreference?
   verifications            Verification[]            @relation("UserVerifications")
   verificationsReviewed    Verification[]            @relation("VerificationReviewer")
   reportsFiled             Report[]                  @relation("ReportReporter")
@@ -981,26 +991,51 @@ model Wishlist {
 }
 
 model Notification {
-  id              String           @id @default(cuid())
-  recipientId     String
-  type            NotificationType
-  title           String
-  message         String
-  relatedEntityId String?
-  url             String?
-  isRead          Boolean          @default(false)
-  readAt          DateTime?
-  createdAt       DateTime         @default(now())
-  stayRequestId   String?
-  tripId          String?
-  recipient       User             @relation(fields: [recipientId], references: [id], onDelete: Cascade)
-  stayRequest     StayRequest?     @relation(fields: [stayRequestId], references: [id], onDelete: Cascade)
-  trip            Trip?            @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  id                String           @id @default(cuid())
+  recipientId       String
+  type              NotificationType
+  title             String
+  message           String
+  relatedEntityId   String?
+  url               String?
+  isRead            Boolean          @default(false)
+  readAt            DateTime?
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+  relatedEntityType String?
+  metadata          Json?
+  expiresAt         DateTime?
+  stayRequestId     String?
+  tripId            String?
+  recipient         User             @relation(fields: [recipientId], references: [id], onDelete: Cascade)
+  stayRequest       StayRequest?     @relation(fields: [stayRequestId], references: [id], onDelete: Cascade)
+  trip              Trip?            @relation(fields: [tripId], references: [id], onDelete: Cascade)
 
   @@index([recipientId, isRead])
   @@index([recipientId, createdAt])
   @@index([stayRequestId])
   @@index([tripId])
+}
+
+model NotificationPreference {
+  id                       String   @id @default(cuid())
+  userId                   String   @unique
+  inAppEnabled             Boolean  @default(true)
+  emailEnabled             Boolean  @default(true)
+  stayRequestNotifications Boolean  @default(true)
+  messageNotifications     Boolean  @default(true)
+  tripNotifications        Boolean  @default(true)
+  hostNotifications        Boolean  @default(true)
+  reviewNotifications      Boolean  @default(true)
+  systemNotifications      Boolean  @default(true)
+  emailStayRequests        Boolean  @default(true)
+  emailMessages            Boolean  @default(false)
+  emailTrips               Boolean  @default(true)
+  emailHostUpdates         Boolean  @default(true)
+  emailReviewReminders     Boolean  @default(true)
+  createdAt                DateTime @default(now())
+  updatedAt                DateTime @updatedAt
+  user                     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model Verification {

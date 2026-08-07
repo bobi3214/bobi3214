@@ -128,6 +128,10 @@ Phase 8 adds hospitality stay requests and private trip management without payme
 
 Phase 9 adds persisted traveler/host conversations at `/messages`, with cursor history, unread counts, read receipts, image sharing, typing, presence, search, and listing/stay/trip context. `npm run dev` starts the custom Next.js + Socket.IO server on port 3003. See [messaging](docs/messaging.md), [Socket.IO architecture](docs/socket-architecture.md), and [real-time security](docs/realtime-security.md).
 
+## Notifications
+
+Phase 10 adds the PostgreSQL-backed `/notifications` center, navbar unread preview, real-time Socket.IO delivery, category filters, read state, preferences, selected email fallback, and manual trip-reminder infrastructure. See [notification architecture](docs/notifications.md), [event integrations](docs/notification-events.md), and [preferences/email](docs/notification-preferences.md).
+
 ## Troubleshooting PostgreSQL
 
 - `P1001` or a schema-engine connection error: start PostgreSQL and confirm the host and port (normally `localhost:5432`).

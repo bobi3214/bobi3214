@@ -9,6 +9,7 @@ import {
   TripStatus,
 } from "@/generated/prisma/enums";
 import { prisma } from "@/lib/database/prisma";
+import { emitNotificationsSince } from "@/features/notifications/services/notification-service";
 import type {
   CreateStayRequestInput,
   EditStayRequestInput,
@@ -302,7 +303,8 @@ export async function createStayRequest(
   travelerId: string,
   input: CreateStayRequestInput,
 ) {
-  return prisma.$transaction(
+  const since = new Date();
+  const result = await prisma.$transaction(
     async (tx) => {
       const { listing, arrival, departure } = await validateListing(
         tx,
@@ -332,7 +334,7 @@ export async function createStayRequest(
           notifications: {
             create: {
               recipientId: listing.hostId,
-              type: NotificationType.BOOKING_REQUEST,
+              type: NotificationType.STAY_REQUEST_CREATED,
               title: "New stay request",
               message: "A traveler sent a stay request.",
               url: "/dashboard/requests/received",
@@ -356,6 +358,8 @@ export async function createStayRequest(
     },
     { isolationLevel: "Serializable" },
   );
+  await emitNotificationsSince([result.host.id], since);
+  return result;
 }
 
 export async function editStayRequest(
@@ -449,7 +453,8 @@ export async function actOnStayRequest(
   actorId: string,
   input: RequestActionInput,
 ) {
-  return prisma.$transaction(
+  const since = new Date();
+  const result = await prisma.$transaction(
     async (tx) => {
       const request = await loadForAction(tx, id);
       const isHost = request.hostId === actorId;
@@ -561,7 +566,7 @@ export async function actOnStayRequest(
               create: [
                 {
                   recipientId: request.travelerId,
-                  type: NotificationType.BOOKING_UPDATE,
+                  type: NotificationType.STAY_REQUEST_APPROVED,
                   title: "Stay request approved",
                   message: "Your host approved the stay request.",
                   url: `/dashboard/trips`,
@@ -569,7 +574,7 @@ export async function actOnStayRequest(
                 },
                 {
                   recipientId: request.travelerId,
-                  type: NotificationType.TRIP_REMINDER,
+                  type: NotificationType.TRIP_UPCOMING,
                   title: "Upcoming stay scheduled",
                   message:
                     "Your approved stay is now available in upcoming trips.",
@@ -610,7 +615,7 @@ export async function actOnStayRequest(
             notifications: {
               create: {
                 recipientId: request.travelerId,
-                type: NotificationType.BOOKING_UPDATE,
+                type: NotificationType.STAY_REQUEST_DECLINED,
                 title: "Stay request declined",
                 message: "The host declined this stay request.",
                 url: "/dashboard/requests/sent",
@@ -734,7 +739,7 @@ export async function actOnStayRequest(
         await tx.notification.create({
           data: {
             recipientId: isHost ? request.travelerId : request.hostId,
-            type: NotificationType.BOOKING_UPDATE,
+            type: NotificationType.STAY_REQUEST_CANCELLED,
             title: "Stay cancelled",
             message: "An approved or pending stay was cancelled.",
             url: "/dashboard/trips",
@@ -786,14 +791,31 @@ export async function actOnStayRequest(
               },
             },
             notifications: {
-              create: {
-                recipientId: request.travelerId,
-                type: NotificationType.REVIEW_REMINDER,
-                title: "Share your experience",
-                message:
-                  "Your stay is complete. Reviews will be available in a future workflow.",
-                url: `/dashboard/trips/${request.trip.id}`,
-              },
+              create: [
+                {
+                  recipientId: request.travelerId,
+                  type: NotificationType.TRIP_COMPLETED,
+                  title: "Stay completed",
+                  message: "Your Atithi stay has been marked complete.",
+                  url: `/dashboard/trips/${request.trip.id}`,
+                },
+                {
+                  recipientId: request.travelerId,
+                  type: NotificationType.REVIEW_REMINDER,
+                  title: "Review your host",
+                  message:
+                    "Share feedback about your completed stay when reviews become available.",
+                  url: `/dashboard/trips/${request.trip.id}`,
+                },
+                {
+                  recipientId: request.hostId,
+                  type: NotificationType.REVIEW_REMINDER,
+                  title: "Review your traveler",
+                  message:
+                    "Share feedback about your completed stay when reviews become available.",
+                  url: `/dashboard/trips/${request.trip.id}`,
+                },
+              ],
             },
           },
         });
@@ -821,6 +843,8 @@ export async function actOnStayRequest(
     },
     { isolationLevel: "Serializable" },
   );
+  await emitNotificationsSince([result.traveler.id, result.host.id], since);
+  return result;
 }
 
 export async function withdrawStayRequest(id: string, travelerId: string) {

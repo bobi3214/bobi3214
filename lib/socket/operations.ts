@@ -1,4 +1,4 @@
-import { MessageType } from "@/generated/prisma/enums";
+import { MessageType, NotificationType } from "@/generated/prisma/enums";
 import type { CreateMessageInput } from "@/features/messaging/schemas/messaging";
 import { socketPrisma } from "./database";
 const selectMessage = {
@@ -56,7 +56,50 @@ export async function socketSendMessage(
       where: { id: conversationId },
       data: { updatedAt: new Date() },
     });
-    return message;
+    const recipients = await tx.conversationParticipant.findMany({
+      where: { conversationId, userId: { not: userId }, leftAt: null },
+      select: {
+        userId: true,
+        user: { select: { notificationPreference: true } },
+      },
+    });
+    const notifications = [];
+    for (const recipient of recipients)
+      if (
+        recipient.user.notificationPreference?.inAppEnabled !== false &&
+        recipient.user.notificationPreference?.messageNotifications !== false
+      )
+        notifications.push({
+          recipientId: recipient.userId,
+          notification: await tx.notification.create({
+            data: {
+              recipientId: recipient.userId,
+              type: NotificationType.MESSAGE_RECEIVED,
+              title: "New message",
+              message:
+                input.type === "IMAGE"
+                  ? "Someone shared an image with you."
+                  : "You received a new message.",
+              url: `/messages/${conversationId}`,
+              relatedEntityType: "Conversation",
+              relatedEntityId: conversationId,
+            },
+            select: {
+              id: true,
+              type: true,
+              title: true,
+              message: true,
+              relatedEntityType: true,
+              relatedEntityId: true,
+              url: true,
+              isRead: true,
+              readAt: true,
+              createdAt: true,
+              updatedAt: true,
+            },
+          }),
+        });
+    return { message, notifications };
   });
 }
 export async function socketMarkRead(userId: string, conversationId: string) {

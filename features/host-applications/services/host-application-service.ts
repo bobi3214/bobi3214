@@ -7,6 +7,7 @@ import {
 } from "@/generated/prisma/client";
 import { prisma } from "@/lib/database/prisma";
 import { serverEnv } from "@/lib/env/server";
+import { emitNotificationsSince } from "@/features/notifications/services/notification-service";
 import {
   hostApplicationSubmitSchema,
   type HostApplicationDraft,
@@ -116,7 +117,8 @@ async function approveInTransaction(
   applicationId: string,
   reviewerId: string | null,
 ) {
-  return prisma.$transaction(
+  const since = new Date();
+  const result = await prisma.$transaction(
     async (tx) => {
       const application = await tx.hostApplication.findUnique({
         where: { id: applicationId },
@@ -187,6 +189,8 @@ async function approveInTransaction(
     },
     { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
   );
+  await emitNotificationsSince([result.userId], since);
+  return result;
 }
 
 export async function submitHostApplication(userId: string) {
@@ -207,6 +211,7 @@ export async function submitHostApplication(userId: string) {
       "Complete every required field and acknowledgement",
       422,
     );
+  const since = new Date();
   const submitted = await prisma.$transaction(async (tx) => {
     const application = await tx.hostApplication.update({
       where: { id: current.id },
@@ -239,6 +244,7 @@ export async function submitHostApplication(userId: string) {
     });
     return application;
   });
+  await emitNotificationsSince([userId], since);
   if (
     serverEnv.NODE_ENV === "development" &&
     serverEnv.HOST_APPLICATION_AUTO_APPROVE
@@ -257,7 +263,8 @@ export async function withdrawHostApplication(userId: string) {
       "Only a submitted application can be withdrawn",
       409,
     );
-  return prisma.$transaction(async (tx) => {
+  const since = new Date();
+  const result = await prisma.$transaction(async (tx) => {
     const application = await tx.hostApplication.update({
       where: { id: current.id },
       data: { status: HostApplicationStatus.WITHDRAWN },
@@ -283,6 +290,8 @@ export async function withdrawHostApplication(userId: string) {
     });
     return application;
   });
+  await emitNotificationsSince([userId], since);
+  return result;
 }
 
 export async function approveHostApplication(
@@ -297,7 +306,8 @@ export async function rejectHostApplication(
   adminId: string,
   reason: string,
 ) {
-  return prisma.$transaction(async (tx) => {
+  const since = new Date();
+  const result = await prisma.$transaction(async (tx) => {
     const application = await tx.hostApplication.findUnique({
       where: { id: applicationId },
     });
@@ -345,4 +355,6 @@ export async function rejectHostApplication(
     });
     return rejected;
   });
+  await emitNotificationsSince([result.userId], since);
+  return result;
 }

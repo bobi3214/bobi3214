@@ -2,6 +2,9 @@ import "server-only";
 import { MessageType, Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/database/prisma";
 import { emitConversationMessage, emitReadReceipt } from "@/lib/socket/hub";
+import { emitCreatedNotification } from "@/features/notifications/services/notification-service";
+import { notificationSelect } from "@/features/notifications/repositories/notification-repository";
+import { NotificationType } from "@/generated/prisma/enums";
 import type {
   CreateConversationInput,
   CreateMessageInput,
@@ -281,7 +284,7 @@ export async function sendMessage(
   input: CreateMessageInput,
 ) {
   await requireMembership(userId, conversationId);
-  const message = await prisma.$transaction(async (tx) => {
+  const result = await prisma.$transaction(async (tx) => {
     const created = await tx.message.create({
       data: {
         conversationId,
@@ -297,10 +300,49 @@ export async function sendMessage(
       where: { id: conversationId },
       data: { updatedAt: new Date() },
     });
-    return created;
+    const recipients = await tx.conversationParticipant.findMany({
+      where: { conversationId, userId: { not: userId }, leftAt: null },
+      select: {
+        userId: true,
+        user: { select: { notificationPreference: true } },
+      },
+    });
+    const notifications: {
+      recipientId: string;
+      notification: Prisma.NotificationGetPayload<{
+        select: typeof notificationSelect;
+      }>;
+    }[] = [];
+    for (const recipient of recipients)
+      if (
+        recipient.user.notificationPreference?.inAppEnabled !== false &&
+        recipient.user.notificationPreference?.messageNotifications !== false
+      )
+        notifications.push({
+          recipientId: recipient.userId,
+          notification: await tx.notification.create({
+            data: {
+              recipientId: recipient.userId,
+              type: NotificationType.MESSAGE_RECEIVED,
+              title: "New message",
+              message:
+                input.type === "IMAGE"
+                  ? "Someone shared an image with you."
+                  : "You received a new message.",
+              url: `/messages/${conversationId}`,
+              relatedEntityType: "Conversation",
+              relatedEntityId: conversationId,
+            },
+            select: notificationSelect,
+          }),
+        });
+    return { message: created, notifications };
   });
-  emitConversationMessage(conversationId, message);
-  return message;
+  emitConversationMessage(conversationId, result.message);
+  result.notifications.forEach(({ recipientId, notification }) =>
+    emitCreatedNotification(recipientId, notification),
+  );
+  return result.message;
 }
 
 export async function markConversationRead(
