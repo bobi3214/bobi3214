@@ -39,6 +39,10 @@ const serverSchema = z
     SMTP_PORT: z.coerce.number().int().positive().default(587),
     SMTP_USER: z.string().min(1).optional(),
     SMTP_PASSWORD: z.string().min(1).optional(),
+    HOST_APPLICATION_AUTO_APPROVE: z
+      .enum(["true", "false"])
+      .default("false")
+      .transform((value) => value === "true"),
   })
   .superRefine((value, context) => {
     const google = [value.AUTH_GOOGLE_ID, value.AUTH_GOOGLE_SECRET];
@@ -76,4 +80,5 @@ export const serverEnv = serverSchema.parse({
   SMTP_PORT: process.env.SMTP_PORT,
   SMTP_USER: process.env.SMTP_USER || undefined,
   SMTP_PASSWORD: process.env.SMTP_PASSWORD || undefined,
+  HOST_APPLICATION_AUTO_APPROVE: process.env.HOST_APPLICATION_AUTO_APPROVE,
 });

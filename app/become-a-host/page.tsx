@@ -10,13 +10,15 @@ import {
 import { PageBanner } from "@/components/marketing/page-banner";
 import { SectionHeader } from "@/components/marketing/section-header";
 import { buttonVariants } from "@/components/ui/button";
+import { auth } from "@/auth";
 export const metadata: Metadata = {
   title: "Become a Host",
   description:
     "Learn how hosting with Atithi can create meaningful cultural exchange on your terms.",
   alternates: { canonical: "/become-a-host" },
 };
-export default function BecomeHostPage() {
+export default async function BecomeHostPage() {
+  const session = await auth();
   const steps = [
     [
       "01",
@@ -123,11 +125,25 @@ export default function BecomeHostPage() {
           Hosts should not expect income from stays.
         </div>
         <div className="mt-10 text-center">
-          <Link href="/register" className={buttonVariants({ size: "lg" })}>
-            Create a member account <ArrowRight className="size-4" />
+          <Link
+            href={
+              session?.user
+                ? session.user.role === "HOST"
+                  ? "/host/dashboard"
+                  : "/become-a-host/apply"
+                : "/login?callbackUrl=%2Fbecome-a-host%2Fapply"
+            }
+            className={buttonVariants({ size: "lg" })}
+          >
+            {session?.user?.role === "HOST"
+              ? "Open Host Dashboard"
+              : session?.user
+                ? "Apply to become a host"
+                : "Sign in to apply"}{" "}
+            <ArrowRight className="size-4" />
           </Link>
           <p className="text-muted-foreground mt-3 text-xs">
-            Host onboarding arrives in a later phase.
+            Applications are reviewed before a Traveler receives Host access.
           </p>
         </div>
       </section>

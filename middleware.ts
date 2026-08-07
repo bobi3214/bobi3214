@@ -15,5 +15,7 @@ export const config = {
     "/profile/:path*",
     "/host/:path*",
     "/admin/:path*",
+    "/become-a-host/apply",
+    "/become-a-host/status",
   ],
 };

@@ -26,7 +26,11 @@ const links = [
 export function Navbar({
   user,
 }: {
-  user?: { name?: string | null; username?: string | null } | null;
+  user?: {
+    name?: string | null;
+    username?: string | null;
+    role?: string;
+  } | null;
 }) {
   const [open, setOpen] = useState(false);
   const initials =
@@ -44,20 +48,34 @@ export function Navbar({
           className="hidden items-center gap-6 lg:flex"
           aria-label="Primary navigation"
         >
-          {links.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className="text-muted-foreground hover:text-foreground text-sm font-medium transition-colors"
-            >
-              {link.label}
-            </Link>
-          ))}
+          {links
+            .filter(
+              (link) => link.href !== "/become-a-host" || user?.role !== "HOST",
+            )
+            .map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="text-muted-foreground hover:text-foreground text-sm font-medium transition-colors"
+              >
+                {link.label}
+              </Link>
+            ))}
         </nav>
         <div className="hidden items-center gap-2 lg:flex">
           <ThemeToggle />
           {user ? (
             <>
+              {user.role === "HOST" && (
+                <Link
+                  href="/host/dashboard"
+                  className={cn(
+                    buttonVariants({ variant: "ghost", size: "sm" }),
+                  )}
+                >
+                  Host Dashboard
+                </Link>
+              )}
               <Link
                 href="/dashboard"
                 className={cn(buttonVariants({ variant: "ghost", size: "sm" }))}
@@ -145,16 +163,21 @@ export function Navbar({
           aria-label="Mobile navigation"
         >
           <div className="mx-auto flex max-w-7xl flex-col gap-1">
-            {links.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                onClick={() => setOpen(false)}
-                className="hover:bg-muted rounded-xl px-3 py-3 font-medium"
-              >
-                {link.label}
-              </Link>
-            ))}
+            {links
+              .filter(
+                (link) =>
+                  link.href !== "/become-a-host" || user?.role !== "HOST",
+              )
+              .map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setOpen(false)}
+                  className="hover:bg-muted rounded-xl px-3 py-3 font-medium"
+                >
+                  {link.label}
+                </Link>
+              ))}
             <div className="border-border my-3 border-t" />
             {user ? (
               <>
@@ -171,6 +194,15 @@ export function Navbar({
                 >
                   Dashboard
                 </Link>
+                {user.role === "HOST" && (
+                  <Link
+                    href="/host/dashboard"
+                    onClick={() => setOpen(false)}
+                    className="hover:bg-muted rounded-xl px-3 py-3 font-medium"
+                  >
+                    Host Dashboard
+                  </Link>
+                )}
                 {user.username && (
                   <Link
                     href={`/u/${user.username}`}
