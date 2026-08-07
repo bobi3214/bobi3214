@@ -151,9 +151,9 @@ async function approveInTransaction(
         },
         select: selectApplication,
       });
-    await tx.user.update({
-      where: { id: application.userId },
-      data: { role: UserRole.HOST },
+      await tx.user.update({
+        where: { id: application.userId },
+        data: { role: UserRole.HOST },
       });
       const profile =
         application.user.profile ??

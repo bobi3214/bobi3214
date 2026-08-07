@@ -124,6 +124,10 @@ Phase 7 adds `/explore`, `/search`, and `/map`, with debounced ranked search, Ne
 
 Phase 8 adds hospitality stay requests and private trip management without payments. Travelers can send, edit, clarify, withdraw, and review request history; hosts can ask questions, approve, decline, cancel, complete, or report. Approval transactionally creates a trip, guest roster, immutable status history, and notification. See [stay requests](docs/stay-requests.md), [trip management](docs/trips.md), and the [request workflow](docs/request-workflow.md).
 
+## Real-time messaging
+
+Phase 9 adds persisted traveler/host conversations at `/messages`, with cursor history, unread counts, read receipts, image sharing, typing, presence, search, and listing/stay/trip context. `npm run dev` starts the custom Next.js + Socket.IO server on port 3003. See [messaging](docs/messaging.md), [Socket.IO architecture](docs/socket-architecture.md), and [real-time security](docs/realtime-security.md).
+
 ## Troubleshooting PostgreSQL
 
 - `P1001` or a schema-engine connection error: start PostgreSQL and confirm the host and port (normally `localhost:5432`).
@@ -134,4 +138,4 @@ Phase 8 adds hospitality stay requests and private trip management without payme
 
 ## Current limitations
 
-Google and SMTP require external credentials. JWTs are not centrally enumerable; `sessionVersion` supplies security-event invalidation. Search uses bounded Prisma candidates and Haversine distance; very large deployments should add PostgreSQL full-text vectors and PostGIS. OpenStreetMap tiles require network access and must respect the public tile usage policy. Automated request expiration, scheduled trip reminders, real-time notification delivery, full messaging, reviews, and moderation workflows remain future phases.
+Google and SMTP require external credentials. JWTs are not centrally enumerable; `sessionVersion` supplies security-event invalidation. Search uses bounded Prisma candidates and Haversine distance; very large deployments should add PostgreSQL full-text vectors and PostGIS. OpenStreetMap tiles require network access and must respect the public tile usage policy. Messaging presence, rooms, and rate limits require Redis or equivalent before horizontal scaling. Automated request expiration, scheduled trip reminders, the Phase 10 notification center, reviews, and moderation workflows remain future phases.

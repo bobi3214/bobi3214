@@ -4,6 +4,7 @@ import Link from "next/link";
 import { auth } from "@/auth";
 import { buttonVariants } from "@/components/ui/button";
 import { ListingGallery } from "@/features/listings/components/listing-gallery";
+import { StartConversationButton } from "@/features/messaging/components/start-conversation-button";
 import {
   publicListing,
   recordListingView,
@@ -131,16 +132,24 @@ export default async function Page({
             approved stay flow.
           </p>
           {session?.user?.id !== listing.host.id && (
-            <Link
-              href={
-                session?.user?.id
-                  ? `/listings/${listing.slug}/request`
-                  : `/login?callbackUrl=${encodeURIComponent(`/listings/${listing.slug}/request`)}`
-              }
-              className={`${buttonVariants()} mt-5 w-full`}
-            >
-              Send stay request
-            </Link>
+            <div className="mt-5 grid gap-2">
+              <Link
+                href={
+                  session?.user?.id
+                    ? `/listings/${listing.slug}/request`
+                    : `/login?callbackUrl=${encodeURIComponent(`/listings/${listing.slug}/request`)}`
+                }
+                className={`${buttonVariants()} w-full`}
+              >
+                Send stay request
+              </Link>
+              {session?.user?.id && (
+                <StartConversationButton
+                  recipientId={listing.host.id}
+                  listingId={listing.id}
+                />
+              )}
+            </div>
           )}
         </aside>
       </div>

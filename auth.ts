@@ -215,7 +215,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             typeof token.id === "string" || typeof token.sub === "string",
         });
       if (user) {
-        token.id = user.id;
+        if (user.id) token.id = user.id;
         token.role = user.role ?? UserRole.TRAVELER;
         token.status = user.status ?? UserStatus.PENDING_VERIFICATION;
         token.sessionVersion = user.sessionVersion ?? 0;

@@ -625,6 +625,7 @@ model Listing {
   wishlists                Wishlist[]
   reports                  Report[]                  @relation("ReportedListing")
   stayRequests             StayRequest[]
+  conversations            Conversation[]
   trips                    Trip[]
 
   @@index([hostId])
@@ -798,6 +799,7 @@ model StayRequest {
   trip                Trip?
   history             StayRequestHistory[]
   notifications       Notification[]
+  conversation        Conversation?
 
   @@index([travelerId, status, createdAt])
   @@index([hostId, status, createdAt])
@@ -843,6 +845,7 @@ model Trip {
   guests             TripGuest[]
   history            TripStatusHistory[]
   notifications      Notification[]
+  conversation       Conversation?
 
   @@index([travelerId, status, arrivalDate])
   @@index([hostId, status, arrivalDate])
@@ -878,19 +881,31 @@ model TripStatusHistory {
 }
 
 model Conversation {
-  id           String                    @id @default(cuid())
-  bookingId    String?                   @unique
-  createdAt    DateTime                  @default(now())
-  updatedAt    DateTime                  @updatedAt
-  booking      Booking?                  @relation(fields: [bookingId], references: [id], onDelete: SetNull)
-  participants ConversationParticipant[]
-  messages     Message[]
+  id            String                    @id @default(cuid())
+  bookingId     String?                   @unique
+  listingId     String?
+  stayRequestId String?                   @unique
+  tripId        String?                   @unique
+  directKey     String?                   @unique
+  createdAt     DateTime                  @default(now())
+  updatedAt     DateTime                  @updatedAt
+  booking       Booking?                  @relation(fields: [bookingId], references: [id], onDelete: SetNull)
+  listing       Listing?                  @relation(fields: [listingId], references: [id], onDelete: SetNull)
+  stayRequest   StayRequest?              @relation(fields: [stayRequestId], references: [id], onDelete: SetNull)
+  trip          Trip?                     @relation(fields: [tripId], references: [id], onDelete: SetNull)
+  participants  ConversationParticipant[]
+  messages      Message[]
+
+  @@index([listingId])
+  @@index([updatedAt])
 }
 
 model ConversationParticipant {
   conversationId String
   userId         String
   joinedAt       DateTime     @default(now())
+  lastReadAt     DateTime?
+  archivedAt     DateTime?
   leftAt         DateTime?
   conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
   user           User         @relation(fields: [userId], references: [id], onDelete: Restrict)
@@ -908,6 +923,7 @@ model Message {
   mediaUrl        String?
   mediaStorageKey String?
   createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
   editedAt        DateTime?
   deletedAt       DateTime?
   conversation    Conversation  @relation(fields: [conversationId], references: [id], onDelete: Cascade)
@@ -928,6 +944,7 @@ model MessageRead {
 
   @@id([messageId, userId])
   @@index([userId, readAt])
+  @@index([messageId])
 }
 
 model Review {

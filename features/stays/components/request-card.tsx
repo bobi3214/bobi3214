@@ -5,6 +5,7 @@ import type { GuestProfile } from "./guest-information-card";
 import { GuestInformationCard } from "./guest-information-card";
 import { HostDecisionCard } from "./host-decision-card";
 import { RequestStatusBadge } from "./request-status-badge";
+import { StartConversationButton } from "@/features/messaging/components/start-conversation-button";
 
 export type RequestCardData = {
   id: string;
@@ -29,7 +30,7 @@ export type RequestCardData = {
     photos: { url: string; altText: string | null }[];
   };
   traveler: GuestProfile;
-  host: { name: string | null; username: string | null };
+  host: { id: string; name: string | null; username: string | null };
   trip: { id: string; status: string } | null;
 };
 export function RequestCard({
@@ -124,6 +125,10 @@ export function RequestCard({
         role={isHost ? "host" : "traveler"}
         status={request.status}
         hasQuestion={Boolean(request.hostQuestion)}
+      />
+      <StartConversationButton
+        recipientId={isHost ? request.traveler.id : request.host.id}
+        stayRequestId={request.id}
       />
       {request.trip && (
         <Link

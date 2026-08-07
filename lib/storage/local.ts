@@ -13,7 +13,11 @@ const extensions: Record<string, string> = {
   "image/webp": "webp",
 };
 function safePath(key: string) {
-  if (!/^(avatars|covers|listings)\/[a-f0-9-]+\.(jpg|png|webp)$/.test(key))
+  if (
+    !/^(avatars|covers|listings|messages)\/[a-f0-9-]+\.(jpg|png|webp)$/.test(
+      key,
+    )
+  )
     throw new Error("INVALID_STORAGE_KEY");
   const resolved = path.resolve(uploadRoot, key);
   if (!resolved.startsWith(uploadRoot + path.sep))
@@ -32,6 +36,15 @@ export async function saveProfileImage(kind: "avatar" | "cover", file: File) {
 }
 export async function saveListingImage(file: File) {
   const key = `listings/${randomUUID()}.${extensions[file.type]}`;
+  const target = safePath(key);
+  await mkdir(path.dirname(target), { recursive: true });
+  await writeFile(target, Buffer.from(await file.arrayBuffer()), {
+    flag: "wx",
+  });
+  return key;
+}
+export async function saveMessageImage(file: File) {
+  const key = `messages/${randomUUID()}.${extensions[file.type]}`;
   const target = safePath(key);
   await mkdir(path.dirname(target), { recursive: true });
   await writeFile(target, Buffer.from(await file.arrayBuffer()), {

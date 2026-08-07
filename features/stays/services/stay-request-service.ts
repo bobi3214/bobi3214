@@ -310,7 +310,7 @@ export async function createStayRequest(
         input,
         input.listingId,
       );
-      return tx.stayRequest.create({
+      const request = await tx.stayRequest.create({
         data: {
           listingId: listing.id,
           travelerId,
@@ -341,6 +341,18 @@ export async function createStayRequest(
         },
         select: requestSelect,
       });
+      const directKey = `${[travelerId, listing.hostId].sort().join(":")}:stay:${request.id}`;
+      await tx.conversation.create({
+        data: {
+          directKey,
+          stayRequestId: request.id,
+          listingId: listing.id,
+          participants: {
+            create: [{ userId: travelerId }, { userId: listing.hostId }],
+          },
+        },
+      });
+      return request;
     },
     { isolationLevel: "Serializable" },
   );
@@ -527,6 +539,10 @@ export async function actOnStayRequest(
             history: { create: { actorId, toStatus: TripStatus.UPCOMING } },
           },
           select: { id: true },
+        });
+        await tx.conversation.updateMany({
+          where: { stayRequestId: request.id },
+          data: { tripId: trip.id },
         });
         await tx.stayRequest.update({
           where: { id },
