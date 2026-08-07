@@ -59,6 +59,36 @@ enum BookingStatus {
   EXPIRED
 }
 
+enum StayRequestStatus {
+  PENDING
+  APPROVED
+  DECLINED
+  CANCELLED_BY_TRAVELER
+  CANCELLED_BY_HOST
+  COMPLETED
+  EXPIRED
+}
+
+enum TripStatus {
+  UPCOMING
+  ACTIVE
+  COMPLETED
+  CANCELLED
+}
+
+enum TripPurpose {
+  TREKKING
+  CULTURAL_EXCHANGE
+  VOLUNTEERING
+  BACKPACKING
+  FESTIVAL_VISIT
+  STUDY
+  RESEARCH
+  PHOTOGRAPHY
+  BUSINESS_TRAVEL
+  FAMILY_VISIT
+}
+
 enum MessageType {
   TEXT
   IMAGE
@@ -72,6 +102,8 @@ enum NotificationType {
   REVIEW_RECEIVED
   VERIFICATION_UPDATE
   SYSTEM
+  TRIP_REMINDER
+  REVIEW_REMINDER
 }
 
 enum ReviewType {
@@ -217,6 +249,11 @@ model User {
   auditLogs               AuditLog[]                @relation("AuditActor")
   savedSearches           SavedSearch[]
   recentSearches          RecentSearch[]
+  sentStayRequests        StayRequest[]             @relation("StayRequestTraveler")
+  receivedStayRequests    StayRequest[]             @relation("StayRequestHost")
+  travelerTrips           Trip[]                    @relation("TripTraveler")
+  hostedTrips             Trip[]                    @relation("TripHost")
+  tripGuestProfiles       TripGuest[]
 
   @@index([role, status])
   @@index([status])
@@ -537,6 +574,8 @@ model Listing {
   bookings                 Booking[]
   wishlists                Wishlist[]
   reports                  Report[]                  @relation("ReportedListing")
+  stayRequests             StayRequest[]
+  trips                    Trip[]
 
   @@index([hostId])
   @@index([city, country])
@@ -683,6 +722,111 @@ model Booking {
   @@index([hostId, status])
 }
 
+model StayRequest {
+  id                  String               @id @default(cuid())
+  listingId           String
+  travelerId          String
+  hostId              String
+  arrivalDate         DateTime             @db.Date
+  departureDate       DateTime             @db.Date
+  guestCount          Int
+  introduction        String               @db.Text
+  purpose             TripPurpose
+  expectedArrivalTime String?
+  travelerNotes       String?              @db.Text
+  hostQuestion        String?              @db.Text
+  travelerResponse    String?              @db.Text
+  cancellationReason  String?              @db.Text
+  status              StayRequestStatus    @default(PENDING)
+  decidedAt           DateTime?
+  cancelledAt         DateTime?
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+  listing             Listing              @relation(fields: [listingId], references: [id], onDelete: Restrict)
+  traveler            User                 @relation("StayRequestTraveler", fields: [travelerId], references: [id], onDelete: Restrict)
+  host                User                 @relation("StayRequestHost", fields: [hostId], references: [id], onDelete: Restrict)
+  trip                Trip?
+  history             StayRequestHistory[]
+  notifications       Notification[]
+
+  @@index([travelerId, status, createdAt])
+  @@index([hostId, status, createdAt])
+  @@index([listingId, arrivalDate, departureDate])
+  @@index([status, arrivalDate])
+}
+
+model StayRequestHistory {
+  id            String             @id @default(cuid())
+  stayRequestId String
+  fromStatus    StayRequestStatus?
+  toStatus      StayRequestStatus
+  actorId       String
+  action        String
+  reason        String?            @db.Text
+  createdAt     DateTime           @default(now())
+  stayRequest   StayRequest        @relation(fields: [stayRequestId], references: [id], onDelete: Cascade)
+
+  @@index([stayRequestId, createdAt])
+}
+
+model Trip {
+  id                 String              @id @default(cuid())
+  stayRequestId      String              @unique
+  listingId          String
+  travelerId         String
+  hostId             String
+  arrivalDate        DateTime            @db.Date
+  departureDate      DateTime            @db.Date
+  guestCount         Int
+  purpose            TripPurpose
+  status             TripStatus          @default(UPCOMING)
+  cancellationReason String?             @db.Text
+  approvedAt         DateTime            @default(now())
+  completedAt        DateTime?
+  cancelledAt        DateTime?
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+  stayRequest        StayRequest         @relation(fields: [stayRequestId], references: [id], onDelete: Restrict)
+  listing            Listing             @relation(fields: [listingId], references: [id], onDelete: Restrict)
+  traveler           User                @relation("TripTraveler", fields: [travelerId], references: [id], onDelete: Restrict)
+  host               User                @relation("TripHost", fields: [hostId], references: [id], onDelete: Restrict)
+  guests             TripGuest[]
+  history            TripStatusHistory[]
+  notifications      Notification[]
+
+  @@index([travelerId, status, arrivalDate])
+  @@index([hostId, status, arrivalDate])
+  @@index([listingId, arrivalDate, departureDate])
+}
+
+model TripGuest {
+  id        String   @id @default(cuid())
+  tripId    String
+  userId    String?
+  name      String
+  ageGroup  String?
+  isPrimary Boolean  @default(false)
+  createdAt DateTime @default(now())
+  trip      Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([tripId])
+  @@index([userId])
+}
+
+model TripStatusHistory {
+  id         String      @id @default(cuid())
+  tripId     String
+  fromStatus TripStatus?
+  toStatus   TripStatus
+  actorId    String
+  reason     String?     @db.Text
+  createdAt  DateTime    @default(now())
+  trip       Trip        @relation(fields: [tripId], references: [id], onDelete: Cascade)
+
+  @@index([tripId, createdAt])
+}
+
 model Conversation {
   id           String                    @id @default(cuid())
   bookingId    String?                   @unique
@@ -780,10 +924,16 @@ model Notification {
   isRead          Boolean          @default(false)
   readAt          DateTime?
   createdAt       DateTime         @default(now())
+  stayRequestId   String?
+  tripId          String?
   recipient       User             @relation(fields: [recipientId], references: [id], onDelete: Cascade)
+  stayRequest     StayRequest?     @relation(fields: [stayRequestId], references: [id], onDelete: Cascade)
+  trip            Trip?            @relation(fields: [tripId], references: [id], onDelete: Cascade)
 
   @@index([recipientId, isRead])
   @@index([recipientId, createdAt])
+  @@index([stayRequestId])
+  @@index([tripId])
 }
 
 model Verification {

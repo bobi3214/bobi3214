@@ -120,6 +120,10 @@ Phase 6 adds public Nepal homestay discovery at `/listings`, slug-based listing 
 
 Phase 7 adds `/explore`, `/search`, and `/map`, with debounced ranked search, Nepal location and tourism filters, infinite pagination, suggestions, saved/recent searches, nearby-radius discovery, and clustered OpenStreetMap markers. Public marker coordinates are deterministically displaced and private address fields never leave server projections. See [search architecture](docs/search.md), [map implementation](docs/maps.md), and [location privacy](docs/location-privacy.md).
 
+## Stay requests and trips
+
+Phase 8 adds hospitality stay requests and private trip management without payments. Travelers can send, edit, clarify, withdraw, and review request history; hosts can ask questions, approve, decline, cancel, complete, or report. Approval transactionally creates a trip, guest roster, immutable status history, and notification. See [stay requests](docs/stay-requests.md), [trip management](docs/trips.md), and the [request workflow](docs/request-workflow.md).
+
 ## Troubleshooting PostgreSQL
 
 - `P1001` or a schema-engine connection error: start PostgreSQL and confirm the host and port (normally `localhost:5432`).
@@ -130,4 +134,4 @@ Phase 7 adds `/explore`, `/search`, and `/map`, with debounced ranked search, Ne
 
 ## Current limitations
 
-Google and SMTP require external credentials. JWTs are not centrally enumerable; `sessionVersion` supplies security-event invalidation. Search uses bounded Prisma candidates and Haversine distance; very large deployments should add PostgreSQL full-text vectors and PostGIS. OpenStreetMap tiles require network access and must respect the public tile usage policy. Booking, messaging, real-time delivery, and moderation workflows remain future phases.
+Google and SMTP require external credentials. JWTs are not centrally enumerable; `sessionVersion` supplies security-event invalidation. Search uses bounded Prisma candidates and Haversine distance; very large deployments should add PostgreSQL full-text vectors and PostGIS. OpenStreetMap tiles require network access and must respect the public tile usage policy. Automated request expiration, scheduled trip reminders, real-time notification delivery, full messaging, reviews, and moderation workflows remain future phases.

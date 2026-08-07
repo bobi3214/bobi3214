@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import Link from "next/link";
+import { auth } from "@/auth";
+import { buttonVariants } from "@/components/ui/button";
 import { ListingGallery } from "@/features/listings/components/listing-gallery";
 import {
   publicListing,
@@ -42,6 +45,7 @@ export default async function Page({
   const listing = await load((await params).slug);
   if (!listing) notFound();
   await recordListingView(listing.id);
+  const session = await auth();
   const location = [listing.city, listing.district, listing.province, "Nepal"]
     .filter(Boolean)
     .join(", ");
@@ -126,6 +130,18 @@ export default async function Page({
             Exact address and private host notes are shared only in a future
             approved stay flow.
           </p>
+          {session?.user?.id !== listing.host.id && (
+            <Link
+              href={
+                session?.user?.id
+                  ? `/listings/${listing.slug}/request`
+                  : `/login?callbackUrl=${encodeURIComponent(`/listings/${listing.slug}/request`)}`
+              }
+              className={`${buttonVariants()} mt-5 w-full`}
+            >
+              Send stay request
+            </Link>
+          )}
         </aside>
       </div>
     </main>
