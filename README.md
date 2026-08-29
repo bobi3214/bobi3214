@@ -147,3 +147,7 @@ Google and SMTP require external credentials. JWTs are not centrally enumerable;
 ## Phase 11: reviews, trust, and reporting
 
 Completed-trip reviews, verified-stay references, factual trust summaries, review aggregates, and safe user/listing/message/review reporting are implemented. See [reviews](docs/reviews.md), [trust system](docs/trust-system.md), and [reporting](docs/reporting.md).
+
+## Phase 12: travel planning and wishlist
+
+Persistent saved hosts/listings, validated saved and recent searches, private travel plans, dashboard planning, and trip-derived travel history are implemented. See [wishlist](docs/wishlist.md), [travel planning](docs/travel-planning.md), and [saved searches](docs/saved-searches.md).

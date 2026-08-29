@@ -7,6 +7,7 @@ import { ListingGallery } from "@/features/listings/components/listing-gallery";
 import { StartConversationButton } from "@/features/messaging/components/start-conversation-button";
 import { listListingReviews } from "@/features/reviews/services/review-service";
 import { ReviewCard } from "@/features/reviews/components/review-card";
+import { SaveButton } from "@/features/wishlist/components/save-button";
 import {
   publicListing,
   recordListingView,
@@ -87,6 +88,11 @@ export default async function Page({
         </p>
         <h1 className="font-display text-4xl font-semibold">{listing.title}</h1>
         <p className="text-muted-foreground mt-2">{location}</p>
+        {session?.user?.id && (
+          <div className="mt-3">
+            <SaveButton type="LISTING" resourceId={listing.id} />
+          </div>
+        )}
       </header>
       <ListingGallery title={listing.title} photos={listing.photos} />
       <div className="grid gap-8 lg:grid-cols-[1fr_320px]">

@@ -7,6 +7,7 @@ import { publicProfile } from "@/features/profiles/services/profile-service";
 import { listUserReviews } from "@/features/reviews/services/review-service";
 import { ReviewCard } from "@/features/reviews/components/review-card";
 import { getTrustSummary } from "@/features/trust/services/trust-service";
+import { SaveButton } from "@/features/wishlist/components/save-button";
 async function load(username: string) {
   const s = await auth();
   return publicProfile(
@@ -106,6 +107,10 @@ export default async function Page({
           </dl>
         </section>
       )}
+      <div>
+        <SaveButton type="HOST" resourceId={String(p.userId)} />
+      </div>
+      `n{" "}
       <div className="grid gap-6 md:grid-cols-2">
         <ProfileSection title="About">
           <p className="text-muted-foreground">

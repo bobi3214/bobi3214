@@ -29,7 +29,37 @@ export default async function Page() {
         _sum: { viewCount: true },
       }),
     ]);
+  const [savedListings, savedHosts, travelPlanCount, recentPlans] =
+    await Promise.all([
+      prisma.wishlist.count({
+        where: { userId: user.id, listingId: { not: null } },
+      }),
+      prisma.wishlist.count({
+        where: { userId: user.id, hostId: { not: null } },
+      }),
+      prisma.travelPlan.count({
+        where: { userId: user.id, status: { not: "ARCHIVED" } },
+      }),
+      prisma.travelPlan.findMany({
+        where: {
+          userId: user.id,
+          status: { in: ["IDEA", "PLANNING", "READY"] },
+        },
+        orderBy: { updatedAt: "desc" },
+        take: 3,
+        select: {
+          id: true,
+          title: true,
+          startDate: true,
+          endDate: true,
+          _count: { select: { items: true } },
+        },
+      }),
+    ]);
   const widgets: Array<{ label: string; value: number; href: string }> = [
+    { label: "Saved listings", value: savedListings, href: "/saved/listings" },
+    { label: "Saved hosts", value: savedHosts, href: "/saved/hosts" },
+    { label: "Travel plans", value: travelPlanCount, href: "/travel-plans" },
     {
       label: "Upcoming trips",
       value: upcoming,
@@ -96,6 +126,36 @@ export default async function Page() {
             Explore Nepal to build your discovery history.
           </p>
         )}
+      </section>
+      <section>
+        <div className="flex items-center justify-between">
+          <h2 className="font-display text-2xl font-semibold">
+            Continue planning
+          </h2>
+          <Link className="text-primary" href="/travel-plans">
+            All plans →
+          </Link>
+        </div>
+        <div className="mt-3 grid gap-3 sm:grid-cols-3">
+          {recentPlans.map((plan) => (
+            <Link
+              key={plan.id}
+              href={`/travel-plans/${plan.id}`}
+              className="border-border rounded-2xl border p-4"
+            >
+              <strong>{plan.title}</strong>
+              <p className="text-muted-foreground mt-1 text-sm">
+                {plan.startDate?.toLocaleDateString() ?? "Flexible dates"} ·{" "}
+                {plan._count.items} saved items
+              </p>
+            </Link>
+          ))}
+          {!recentPlans.length && (
+            <p className="text-muted-foreground">
+              Start a private travel plan for your next Nepal journey.
+            </p>
+          )}
+        </div>
       </section>
       <section className="bg-muted rounded-3xl p-6">
         <h2 className="font-display text-2xl font-semibold">

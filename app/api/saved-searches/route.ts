@@ -1,21 +1,16 @@
 import type { Prisma } from "@/generated/prisma/client";
 import { apiError, apiSuccess } from "@/lib/api/response";
-import { getCurrentUser } from "@/lib/auth/current-user";
+import { getStayApiUser } from "@/features/stays/services/api-auth";
 import { prisma } from "@/lib/database/prisma";
 import { savedSearchSchema } from "@/features/search/schemas/search";
-
-async function userId() {
-  const user = await getCurrentUser();
-  return user?.status === "ACTIVE" && !user.deletedAt ? user.id : null;
-}
-
 export async function GET() {
-  const id = await userId();
-  if (!id) return apiError("UNAUTHORIZED", "Authentication required", 401);
+  const user = await getStayApiUser();
+  if (!user)
+    return apiError("UNAUTHORIZED", "Verified authentication required", 401);
   return apiSuccess(
     await prisma.savedSearch.findMany({
-      where: { userId: id },
-      orderBy: { updatedAt: "desc" },
+      where: { userId: user.id },
+      orderBy: [{ lastUsedAt: "desc" }, { updatedAt: "desc" }],
       take: 50,
       select: {
         id: true,
@@ -23,14 +18,15 @@ export async function GET() {
         query: true,
         createdAt: true,
         updatedAt: true,
+        lastUsedAt: true,
       },
     }),
   );
 }
-
 export async function POST(request: Request) {
-  const id = await userId();
-  if (!id) return apiError("UNAUTHORIZED", "Authentication required", 401);
+  const user = await getStayApiUser();
+  if (!user)
+    return apiError("UNAUTHORIZED", "Verified authentication required", 401);
   const parsed = savedSearchSchema.safeParse(
     await request.json().catch(() => null),
   );
@@ -41,22 +37,24 @@ export async function POST(request: Request) {
       422,
       parsed.error.flatten(),
     );
-  const count = await prisma.savedSearch.count({ where: { userId: id } });
-  if (count >= 50)
+  if ((await prisma.savedSearch.count({ where: { userId: user.id } })) >= 50)
     return apiError("LIMIT_REACHED", "You can save up to 50 searches", 409);
-  const item = await prisma.savedSearch.create({
-    data: {
-      userId: id,
-      name: parsed.data.name,
-      query: parsed.data.query as Prisma.InputJsonValue,
-    },
-    select: {
-      id: true,
-      name: true,
-      query: true,
-      createdAt: true,
-      updatedAt: true,
-    },
-  });
-  return apiSuccess(item, 201);
+  return apiSuccess(
+    await prisma.savedSearch.create({
+      data: {
+        userId: user.id,
+        name: parsed.data.name,
+        query: parsed.data.query as Prisma.InputJsonValue,
+      },
+      select: {
+        id: true,
+        name: true,
+        query: true,
+        createdAt: true,
+        updatedAt: true,
+        lastUsedAt: true,
+      },
+    }),
+    201,
+  );
 }

@@ -1,10 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import { BadgeCheck, Languages, MapPin, Star, Users } from "lucide-react";
+import { SaveButton } from "@/features/wishlist/components/save-button";
 export function ListingCard({
   listing,
 }: {
   listing: {
+    id?: string;
     slug: string;
     title: string;
     summary?: string | null;
@@ -130,6 +132,11 @@ export function ListingCard({
           </p>
         </div>
       </Link>
+      {listing.id && (
+        <div className="px-5 pb-5">
+          <SaveButton type="LISTING" resourceId={listing.id} />
+        </div>
+      )}
     </article>
   );
 }
