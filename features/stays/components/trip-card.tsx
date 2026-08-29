@@ -81,12 +81,12 @@ export function TripCard({
             </p>
           )}
           {trip.status === "COMPLETED" && (
-            <button
-              disabled
-              className="border-border w-fit rounded-full border px-4 py-2 text-sm opacity-60"
+            <Link
+              className="border-border hover:bg-muted w-fit rounded-full border px-4 py-2 text-sm"
+              href={`/reviews/write/${trip.id}`}
             >
-              Review (Phase 10)
-            </button>
+              Write a review
+            </Link>
           )}
         </div>
       </div>

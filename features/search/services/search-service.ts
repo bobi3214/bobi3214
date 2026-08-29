@@ -62,14 +62,8 @@ const publicSearchSelect = {
       },
     },
   },
-  bookings: {
-    select: {
-      reviews: {
-        where: { visibility: "PUBLISHED" as const },
-        select: { rating: true },
-      },
-    },
-  },
+  averageRating: true,
+  reviewCount: true,
 } satisfies Prisma.ListingSelect;
 
 type SearchRow = Prisma.ListingGetPayload<{
@@ -102,9 +96,6 @@ function serialize(
   row: SearchRow,
   origin?: { latitude: number; longitude: number },
 ) {
-  const ratings = row.bookings.flatMap((booking) =>
-    booking.reviews.map((review) => review.rating),
-  );
   const latitude = row.approximateLatitude?.toNumber();
   const longitude = row.approximateLongitude?.toNumber();
   const approximateCoordinates =
@@ -144,14 +135,8 @@ function serialize(
       avatar: row.host.profile?.profilePhoto ?? row.host.image,
       verified: row.host.verifications.length > 0,
     },
-    rating: ratings.length
-      ? Number(
-          (
-            ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length
-          ).toFixed(1),
-        )
-      : null,
-    reviewCount: ratings.length,
+    rating: row.averageRating?.toNumber() ?? null,
+    reviewCount: row.reviewCount,
     approximateCoordinates,
     distanceKm:
       origin && latitude !== undefined && longitude !== undefined

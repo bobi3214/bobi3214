@@ -143,3 +143,7 @@ Phase 10 adds the PostgreSQL-backed `/notifications` center, navbar unread previ
 ## Current limitations
 
 Google and SMTP require external credentials. JWTs are not centrally enumerable; `sessionVersion` supplies security-event invalidation. Search uses bounded Prisma candidates and Haversine distance; very large deployments should add PostgreSQL full-text vectors and PostGIS. OpenStreetMap tiles require network access and must respect the public tile usage policy. Messaging presence, rooms, and rate limits require Redis or equivalent before horizontal scaling. Automated request expiration, scheduled trip reminders, the Phase 10 notification center, reviews, and moderation workflows remain future phases.
+
+## Phase 11: reviews, trust, and reporting
+
+Completed-trip reviews, verified-stay references, factual trust summaries, review aggregates, and safe user/listing/message/review reporting are implemented. See [reviews](docs/reviews.md), [trust system](docs/trust-system.md), and [reporting](docs/reporting.md).

@@ -4,6 +4,9 @@ import { auth } from "@/auth";
 import { ProfileHeader } from "@/features/profiles/components/profile-header";
 import { ProfileSection } from "@/features/profiles/components/profile-section";
 import { publicProfile } from "@/features/profiles/services/profile-service";
+import { listUserReviews } from "@/features/reviews/services/review-service";
+import { ReviewCard } from "@/features/reviews/components/review-card";
+import { getTrustSummary } from "@/features/trust/services/trust-service";
 async function load(username: string) {
   const s = await auth();
   return publicProfile(
@@ -46,6 +49,12 @@ export default async function Page({
   const { username } = await params;
   const p = await load(username);
   if (!p) notFound();
+  const reviews = await listUserReviews(String(p.userId), {
+    page: 1,
+    pageSize: 6,
+    sort: "newest",
+  });
+  const trust = await getTrustSummary(String(p.username));
   const languages = Array.isArray(p.languages)
     ? (p.languages as Array<{
         language: { name: string };
@@ -71,6 +80,32 @@ export default async function Page({
         role={String(p.role)}
         verified={Array.isArray(p.verifications) && p.verifications.length > 0}
       />
+      {trust && (
+        <section className="border-border bg-card rounded-3xl border p-5">
+          <h2 className="font-display text-2xl font-semibold">Trust summary</h2>
+          <dl className="mt-4 grid grid-cols-2 gap-4 text-sm sm:grid-cols-4">
+            <div>
+              <dt className="text-muted-foreground">Member since</dt>
+              <dd>{trust.memberSince.getFullYear()}</dd>
+            </div>
+            <div>
+              <dt className="text-muted-foreground">Completed stays</dt>
+              <dd>{trust.completedTrips}</dd>
+            </div>
+            <div>
+              <dt className="text-muted-foreground">Verification</dt>
+              <dd>
+                {trust.emailVerified ? "Email verified" : "Not verified"}
+                {trust.approvedHost ? " · approved host" : ""}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-muted-foreground">Reviews received</dt>
+              <dd>{trust.hostReviewCount + trust.travelerReviewCount}</dd>
+            </div>
+          </dl>
+        </section>
+      )}
       <div className="grid gap-6 md:grid-cols-2">
         <ProfileSection title="About">
           <p className="text-muted-foreground">
@@ -162,10 +197,22 @@ export default async function Page({
           ) : (
             <p className="text-muted-foreground">No public social links.</p>
           )}
-          <p className="text-muted-foreground mt-5 text-sm">
-            Reviews are intentionally deferred and no placeholder ratings are
-            presented as real activity.
-          </p>
+          <div className="mt-6 grid gap-4">
+            <h3 className="font-display text-xl font-semibold">
+              Verified-stay reviews · {reviews.summary.count}
+              {reviews.summary.average
+                ? ` · ${Number(reviews.summary.average).toFixed(1)}/5`
+                : ""}
+            </h3>
+            {reviews.items.map((review) => (
+              <ReviewCard key={review.id} review={review} />
+            ))}
+            {!reviews.items.length && (
+              <p className="text-muted-foreground">
+                No verified-stay reviews yet.
+              </p>
+            )}
+          </div>
         </ProfileSection>
       </div>
     </main>

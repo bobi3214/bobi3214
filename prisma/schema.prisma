@@ -137,6 +137,18 @@ enum ReviewVisibility {
   PUBLISHED
   HIDDEN
   UNDER_REVIEW
+  REMOVED
+}
+
+enum ReviewRatingCategory {
+  COMMUNICATION
+  HOSPITALITY
+  ACCURACY
+  CLEANLINESS
+  SAFETY
+  LOCATION_EXPERIENCE
+  RESPECTFULNESS
+  HOUSE_RULE_COMPLIANCE
 }
 
 enum VerificationType {
@@ -365,6 +377,10 @@ model Profile {
   travelPreference         TravelPreference?
   hostPreference           HostPreference?
   privacy                  ProfilePrivacy?
+  hostRating               Decimal?            @db.Decimal(3, 2)
+  hostReviewCount          Int                 @default(0)
+  travelerRating           Decimal?            @db.Decimal(3, 2)
+  travelerReviewCount      Int                 @default(0)
 
   @@index([province, district, city])
   @@index([city, country])
@@ -616,6 +632,8 @@ model Listing {
   trekkingGuideAvailable   Boolean                   @default(false)
   localGuideAvailable      Boolean                   @default(false)
   viewCount                Int                       @default(0)
+  averageRating            Decimal?                  @db.Decimal(3, 2)
+  reviewCount              Int                       @default(0)
   availabilityStatus       ListingAvailabilityStatus @default(CLOSED)
   availableFrom            DateTime?                 @db.Date
   availableUntil           DateTime?                 @db.Date
@@ -637,6 +655,7 @@ model Listing {
   stayRequests             StayRequest[]
   conversations            Conversation[]
   trips                    Trip[]
+  reviews                  Review[]
 
   @@index([hostId])
   @@index([city, country])
@@ -856,6 +875,7 @@ model Trip {
   history            TripStatusHistory[]
   notifications      Notification[]
   conversation       Conversation?
+  reviews            Review[]
 
   @@index([travelerId, status, arrivalDate])
   @@index([hostId, status, arrivalDate])
@@ -958,25 +978,48 @@ model MessageRead {
 }
 
 model Review {
-  id         String           @id @default(cuid())
-  bookingId  String
-  reviewerId String
-  revieweeId String
-  rating     Int
-  comment    String?          @db.Text
-  type       ReviewType
-  visibility ReviewVisibility @default(PUBLISHED)
-  isReported Boolean          @default(false)
-  createdAt  DateTime         @default(now())
-  updatedAt  DateTime         @updatedAt
-  booking    Booking          @relation(fields: [bookingId], references: [id], onDelete: Restrict)
-  reviewer   User             @relation("ReviewReviewer", fields: [reviewerId], references: [id], onDelete: Restrict)
-  reviewee   User             @relation("ReviewReviewee", fields: [revieweeId], references: [id], onDelete: Restrict)
-  reports    Report[]         @relation("ReportedReview")
+  id              String           @id @default(cuid())
+  bookingId       String?
+  tripId          String?
+  listingId       String?
+  reviewerId      String
+  revieweeId      String
+  overallRating   Int
+  comment         String?          @db.Text
+  privateFeedback String?          @db.Text
+  recommend       Boolean?
+  type            ReviewType
+  visibility      ReviewVisibility @default(PUBLISHED)
+  isReported      Boolean          @default(false)
+  editedAt        DateTime?
+  deletedAt       DateTime?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  booking         Booking?         @relation(fields: [bookingId], references: [id], onDelete: Restrict)
+  trip            Trip?            @relation(fields: [tripId], references: [id], onDelete: Restrict)
+  listing         Listing?         @relation(fields: [listingId], references: [id], onDelete: Restrict)
+  reviewer        User             @relation("ReviewReviewer", fields: [reviewerId], references: [id], onDelete: Restrict)
+  reviewee        User             @relation("ReviewReviewee", fields: [revieweeId], references: [id], onDelete: Restrict)
+  ratings         ReviewRating[]
+  reports         Report[]         @relation("ReportedReview")
 
   @@unique([bookingId, type])
-  @@index([revieweeId, createdAt])
-  @@index([reviewerId])
+  @@unique([tripId, reviewerId, type])
+  @@index([revieweeId, visibility, createdAt])
+  @@index([reviewerId, createdAt])
+  @@index([listingId, visibility, createdAt])
+  @@index([tripId])
+}
+
+model ReviewRating {
+  id       String               @id @default(cuid())
+  reviewId String
+  category ReviewRatingCategory
+  rating   Int
+  review   Review               @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+
+  @@unique([reviewId, category])
+  @@index([category])
 }
 
 model Wishlist {
@@ -1071,6 +1114,7 @@ model Report {
   targetReviewId  String?
   resolutionNotes String?      @db.Text
   createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
   resolvedAt      DateTime?
   reporter        User         @relation("ReportReporter", fields: [reporterId], references: [id], onDelete: Restrict)
   assignedAdmin   User?        @relation("ReportAssignee", fields: [assignedAdminId], references: [id], onDelete: SetNull)

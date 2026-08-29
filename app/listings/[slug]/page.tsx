@@ -5,6 +5,8 @@ import { auth } from "@/auth";
 import { buttonVariants } from "@/components/ui/button";
 import { ListingGallery } from "@/features/listings/components/listing-gallery";
 import { StartConversationButton } from "@/features/messaging/components/start-conversation-button";
+import { listListingReviews } from "@/features/reviews/services/review-service";
+import { ReviewCard } from "@/features/reviews/components/review-card";
 import {
   publicListing,
   recordListingView,
@@ -46,6 +48,11 @@ export default async function Page({
   const listing = await load((await params).slug);
   if (!listing) notFound();
   await recordListingView(listing.id);
+  const reviews = await listListingReviews(listing.id, {
+    page: 1,
+    pageSize: 6,
+    sort: "newest",
+  });
   const session = await auth();
   const location = [listing.city, listing.district, listing.province, "Nepal"]
     .filter(Boolean)
@@ -107,6 +114,24 @@ export default async function Page({
                 <li key={rule.id}>{rule.rule}</li>
               ))}
             </ul>
+          </section>{" "}
+          <section>
+            <h2 className="font-display text-2xl font-semibold">
+              Verified-stay reviews · {reviews.summary.count}
+            </h2>
+            {reviews.summary.average && (
+              <p className="text-muted-foreground mt-1">
+                Average {Number(reviews.summary.average).toFixed(1)} / 5
+              </p>
+            )}
+            <div className="mt-4 grid gap-4">
+              {reviews.items.map((review) => (
+                <ReviewCard key={review.id} review={review} />
+              ))}
+              {!reviews.items.length && (
+                <p className="text-muted-foreground">No reviews yet.</p>
+              )}
+            </div>
           </section>
         </div>
         <aside className="border-border bg-card h-fit rounded-3xl border p-6">

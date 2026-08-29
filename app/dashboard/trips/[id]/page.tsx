@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireVerifiedUser } from "@/lib/auth/current-user";
 import { getTrip } from "@/features/stays/services/stay-request-service";
@@ -93,12 +94,12 @@ export default async function Page({
         </CancellationDialog>
       )}
       {trip.status === "COMPLETED" && (
-        <button
-          disabled
-          className="border-border w-fit rounded-full border px-5 py-3 opacity-60"
+        <Link
+          className="border-border hover:bg-muted w-fit rounded-full border px-5 py-3"
+          href={`/reviews/write/${trip.id}`}
         >
-          Write a review (future phase)
-        </button>
+          Write a verified-stay review
+        </Link>
       )}
     </main>
   );

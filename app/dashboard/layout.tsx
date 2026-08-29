@@ -41,6 +41,12 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             href="/dashboard/trips/cancelled"
           >
             Cancelled
+          </Link>{" "}
+          <Link
+            className="hover:bg-muted rounded-full px-3 py-2"
+            href="/dashboard/reviews"
+          >
+            Reviews
           </Link>
         </div>
       </nav>

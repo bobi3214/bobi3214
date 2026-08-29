@@ -866,7 +866,7 @@ async function main() {
         },
       },
       update: {
-        rating: 5,
+        overallRating: 5,
         comment: "A warm welcome and thoughtful local guidance.",
       },
       create: {
@@ -875,7 +875,7 @@ async function main() {
         reviewerId: "seed-traveler-1",
         revieweeId: "seed-host-2",
         type: ReviewType.TRAVELER_TO_HOST,
-        rating: 5,
+        overallRating: 5,
         comment: "A warm welcome and thoughtful local guidance.",
       },
     });
