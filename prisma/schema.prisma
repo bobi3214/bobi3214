@@ -297,6 +297,8 @@ model User {
   verificationsReviewed    Verification[]            @relation("VerificationReviewer")
   reportsFiled             Report[]                  @relation("ReportReporter")
   reportsAssigned          Report[]                  @relation("ReportAssignee")
+  reportsResolved          Report[]                  @relation("ReportResolver")
+  moderationNotesWritten   ModerationNote[]          @relation("ModerationNoteAuthor")
   reportsReceived          Report[]                  @relation("ReportedUser")
   auditLogs                AuditLog[]                @relation("AuditActor")
   savedSearches            SavedSearch[]
@@ -1120,6 +1122,9 @@ model Notification {
   updatedAt         DateTime         @updatedAt
   relatedEntityType String?
   metadata          Json?
+  previousValue     Json?
+  newValue          Json?
+  reason            String?          @db.Text
   expiresAt         DateTime?
   stayRequestId     String?
   tripId            String?
@@ -1181,6 +1186,7 @@ model Report {
   details         String?      @db.Text
   status          ReportStatus @default(OPEN)
   assignedAdminId String?
+  resolvedById    String?
   targetUserId    String?
   targetListingId String?
   targetMessageId String?
@@ -1191,6 +1197,7 @@ model Report {
   resolvedAt      DateTime?
   reporter        User         @relation("ReportReporter", fields: [reporterId], references: [id], onDelete: Restrict)
   assignedAdmin   User?        @relation("ReportAssignee", fields: [assignedAdminId], references: [id], onDelete: SetNull)
+  resolvedBy      User?        @relation("ReportResolver", fields: [resolvedById], references: [id], onDelete: SetNull)
   targetUser      User?        @relation("ReportedUser", fields: [targetUserId], references: [id], onDelete: Restrict)
   targetListing   Listing?     @relation("ReportedListing", fields: [targetListingId], references: [id], onDelete: Restrict)
   targetMessage   Message?     @relation("ReportedMessage", fields: [targetMessageId], references: [id], onDelete: Restrict)
@@ -1199,6 +1206,7 @@ model Report {
   @@index([status, createdAt])
   @@index([reporterId])
   @@index([assignedAdminId])
+  @@index([resolvedById])
   @@index([targetUserId])
   @@index([targetListingId])
   @@index([targetMessageId])
@@ -1206,20 +1214,36 @@ model Report {
 }
 
 model AuditLog {
-  id         String   @id @default(cuid())
-  actorId    String?
-  action     String
-  entityType String
-  entityId   String?
-  metadata   Json?
-  ipAddress  String?
-  userAgent  String?
-  createdAt  DateTime @default(now())
-  actor      User?    @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+  id            String   @id @default(cuid())
+  actorId       String?
+  action        String
+  entityType    String
+  entityId      String?
+  metadata      Json?
+  previousValue Json?
+  newValue      Json?
+  reason        String?  @db.Text
+  ipAddress     String?
+  userAgent     String?
+  createdAt     DateTime @default(now())
+  actor         User?    @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
 
   @@index([actorId])
   @@index([entityType, entityId])
   @@index([createdAt])
+}
+
+model ModerationNote {
+  id         String   @id @default(cuid())
+  authorId   String
+  entityType String
+  entityId   String
+  note       String   @db.Text
+  createdAt  DateTime @default(now())
+  author     User     @relation("ModerationNoteAuthor", fields: [authorId], references: [id], onDelete: Restrict)
+
+  @@index([entityType, entityId, createdAt])
+  @@index([authorId, createdAt])
 }
 
 model SystemSetting {
