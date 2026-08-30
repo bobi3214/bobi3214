@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { requireVerifiedUser } from "@/lib/auth/current-user";
 import { prisma } from "@/lib/database/prisma";
+import { recommendListings } from "@/features/recommendations/services/recommendation-service";
+import { RecommendationGrid } from "@/features/recommendations/components/recommendation-grid";
+import { destinationRecommendations } from "@/features/recommendations/services/destination-service";
 
 export default async function Page() {
   const user = await requireVerifiedUser("/dashboard");
@@ -56,6 +59,10 @@ export default async function Page() {
         },
       }),
     ]);
+  const [recommendations, destinations] = await Promise.all([
+    recommendListings(user.id, { guests: 1, limit: 4 }),
+    destinationRecommendations(user.id),
+  ]);
   const widgets: Array<{ label: string; value: number; href: string }> = [
     { label: "Saved listings", value: savedListings, href: "/saved/listings" },
     { label: "Saved hosts", value: savedHosts, href: "/saved/hosts" },
@@ -157,18 +164,56 @@ export default async function Page() {
           )}
         </div>
       </section>
+      <section className="space-y-4">
+        <div className="flex items-end justify-between gap-4">
+          <div>
+            <h2 className="font-display text-2xl font-semibold">
+              Recommended for you
+            </h2>
+            <p className="text-muted-foreground text-sm">
+              Based on your travel profile and eligible Atithi stays.
+            </p>
+          </div>
+          <Link className="text-primary" href="/recommendations">
+            See all →
+          </Link>
+        </div>
+        <RecommendationGrid items={recommendations} />
+      </section>
+      <section>
+        <h2 className="font-display text-2xl font-semibold">
+          Destinations you may like
+        </h2>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {destinations.map((destination) => (
+            <Link
+              key={`${destination.city}-${destination.province}`}
+              href={`/explore?city=${encodeURIComponent(destination.city)}`}
+              className="border-border rounded-2xl border p-4"
+            >
+              <strong>
+                {destination.city}
+                {destination.province ? `, ${destination.province}` : ""}
+              </strong>
+              <p className="text-muted-foreground mt-1 text-sm">
+                {destination.reason}
+              </p>
+            </Link>
+          ))}
+        </div>
+      </section>
       <section className="bg-muted rounded-3xl p-6">
         <h2 className="font-display text-2xl font-semibold">
-          Recommended hosts
+          Plan with Atithi
         </h2>
         <p className="text-muted-foreground mt-2">
-          Recommendations currently use Phase 7 discovery ranking.
+          Build an editable Nepal itinerary from real, eligible stays.
         </p>
         <Link
           className="text-primary mt-3 inline-block font-semibold"
-          href="/explore?verifiedHost=true"
+          href="/ai-trip-planner"
         >
-          Explore verified hosts →
+          Open trip planner →
         </Link>
       </section>
     </main>

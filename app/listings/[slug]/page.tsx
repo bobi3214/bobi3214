@@ -9,6 +9,13 @@ import { listListingReviews } from "@/features/reviews/services/review-service";
 import { ReviewCard } from "@/features/reviews/components/review-card";
 import { SaveButton } from "@/features/wishlist/components/save-button";
 import {
+  similarListings,
+  compatibility,
+} from "@/features/recommendations/services/recommendation-service";
+import { RecommendationGrid } from "@/features/recommendations/components/recommendation-grid";
+import { listingReviewSummary } from "@/features/review-intelligence/services/review-intelligence-service";
+import { ReviewSummary } from "@/features/review-intelligence/components/review-summary";
+import {
   publicListing,
   recordListingView,
 } from "@/features/listings/services/listing-service";
@@ -61,6 +68,13 @@ export default async function Page({
     sort: "newest",
   });
   const session = await auth();
+  const [similar, reviewIntelligence, match] = await Promise.all([
+    similarListings(listing.id, listing.city, listing.type),
+    listingReviewSummary(listing.slug),
+    session?.user?.id
+      ? compatibility(session.user.id, listing.slug, { guests: 1, limit: 8 })
+      : null,
+  ]);
   const location = [listing.city, listing.district, listing.province, "Nepal"]
     .filter(Boolean)
     .join(", ");
@@ -112,6 +126,7 @@ export default async function Page({
         )}
       </header>
       <ListingGallery title={listing.title} photos={listing.photos} />
+      {reviewIntelligence && <ReviewSummary data={reviewIntelligence} />}
       <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
         <div className="grid gap-8">
           <section>
@@ -175,6 +190,21 @@ export default async function Page({
               <dd>{listing.host.name ?? "Atithi host"}</dd>
             </div>
           </dl>
+          {match && (
+            <div className="bg-muted mt-5 rounded-2xl p-4">
+              <p
+                className="font-semibold"
+                aria-label={`${match.score} percent, ${match.label}`}
+              >
+                {match.score}% — {match.label}
+              </p>
+              <ul className="text-muted-foreground mt-2 text-sm">
+                {match.reasons.slice(0, 3).map((reason) => (
+                  <li key={reason}>✓ {reason}</li>
+                ))}
+              </ul>
+            </div>
+          )}
           <p className="text-muted-foreground mt-5 text-xs">
             Exact address and private host notes are shared only in a future
             approved stay flow.
@@ -201,6 +231,12 @@ export default async function Page({
           )}
         </aside>
       </div>
+      <section className="space-y-4">
+        <h2 className="font-display text-2xl font-semibold">
+          Similar stays you may like
+        </h2>
+        <RecommendationGrid items={similar} />
+      </section>
     </main>
   );
 }

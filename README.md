@@ -173,3 +173,7 @@ npm outdated
 ```
 
 Security headers include a production CSP/HSTS policy, origin checks protect high-risk cookie mutations, uploads validate signatures and generated paths, and Socket.IO revalidates account state and membership. Public search is database-paginated; coordinate search is bounded; images use optimized formats; Leaflet remains dynamically loaded. Public listings and privacy-eligible profiles receive server metadata and sitemap entries, while private application routes are excluded by robots/noindex rules. See [security](docs/security.md), [performance](docs/performance.md), and [SEO](docs/seo.md).
+
+## Intelligent travel features (Phase 16)
+
+Atithi now includes an explainable recommendation engine, authenticated host–traveler compatibility, a deterministic Nepal trip planner that saves to Travel Plans, database-derived destination suggestions, and published-review sentiment summaries. No external AI key is needed: local development and production use bounded PostgreSQL queries and documented deterministic algorithms. Run the app normally, visit `/recommendations` or `/ai-trip-planner`, and see `docs/ai-architecture.md`, `docs/ai-recommendations.md`, `docs/ai-trip-planner.md`, and `docs/review-intelligence.md` for behavior and limitations. If a future generative provider fails, core listings, search, profiles and planning must continue using deterministic behavior.
