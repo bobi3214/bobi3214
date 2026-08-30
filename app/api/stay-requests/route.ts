@@ -9,11 +9,19 @@ import {
   createStayRequest,
   listStayRequests,
 } from "@/features/stays/services/stay-request-service";
-
+import { guardMutation } from "@/lib/security/mutation-guard";
+import { RATE_LIMITS } from "@/lib/security/rate-limit";
 export async function POST(request: Request) {
   const user = await getStayApiUser();
   if (!user)
     return apiError("UNAUTHORIZED", "A verified account is required", 401);
+  const blocked = guardMutation(request, {
+    scope: "stay-request",
+    identity: user.id,
+    policy: RATE_LIMITS.stayRequest,
+    json: true,
+  });
+  if (blocked) return blocked;
   const parsed = createStayRequestSchema.safeParse(
     await request.json().catch(() => null),
   );
@@ -30,7 +38,6 @@ export async function POST(request: Request) {
     return stayApiFailure(error);
   }
 }
-
 export async function GET(request: Request) {
   const user = await getStayApiUser();
   if (!user) return apiError("UNAUTHORIZED", "Authentication required", 401);

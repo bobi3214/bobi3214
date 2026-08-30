@@ -151,3 +151,25 @@ Completed-trip reviews, verified-stay references, factual trust summaries, revie
 ## Phase 12: travel planning and wishlist
 
 Persistent saved hosts/listings, validated saved and recent searches, private travel plans, dashboard planning, and trip-derived travel history are implemented. See [wishlist](docs/wishlist.md), [travel planning](docs/travel-planning.md), and [saved searches](docs/saved-searches.md).
+
+## Phase 14 production hardening
+
+Production requires HTTPS values for `AUTH_URL` and `NEXT_PUBLIC_APP_URL`, a unique 32+ character `AUTH_SECRET`, PostgreSQL `DATABASE_URL`/`DIRECT_URL`, an explicit `AUTH_TRUST_HOST` decision, complete Google credentials when OAuth is enabled, and a complete SMTP group when email is enabled. `RATE_LIMIT_STORE=memory` is limited to development or a single process; horizontally scaled production must wire the documented Redis adapter before startup. The committed `.env.example` contains placeholders only, and `.env.local` remains ignored.
+
+Run production validation with:
+
+```bash
+npm install
+npx prisma validate
+npx prisma generate
+npx prisma migrate status
+npm run typecheck
+npm run lint
+npm run format:check
+npm run test
+npm run build
+npm audit
+npm outdated
+```
+
+Security headers include a production CSP/HSTS policy, origin checks protect high-risk cookie mutations, uploads validate signatures and generated paths, and Socket.IO revalidates account state and membership. Public search is database-paginated; coordinate search is bounded; images use optimized formats; Leaflet remains dynamically loaded. Public listings and privacy-eligible profiles receive server metadata and sitemap entries, while private application routes are excluded by robots/noindex rules. See [security](docs/security.md), [performance](docs/performance.md), and [SEO](docs/seo.md).

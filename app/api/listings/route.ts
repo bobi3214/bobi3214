@@ -4,11 +4,23 @@ import { searchQuerySchema } from "@/features/search/schemas/search";
 import { searchListings } from "@/features/search/services/search-service";
 import { createListing } from "@/features/listings/services/listing-service";
 import { getListingManagerAccess } from "@/features/listings/services/authorization";
-
+import {
+  checkRateLimit,
+  rateLimitKey,
+  RATE_LIMITS,
+} from "@/lib/security/rate-limit";
+import { guardMutation } from "@/lib/security/mutation-guard";
 export async function GET(request: Request) {
-  const url = new URL(request.url);
+  if (
+    !checkRateLimit(
+      rateLimitKey(request, "listing-search"),
+      RATE_LIMITS.search.limit,
+      RATE_LIMITS.search.windowMs,
+    ).allowed
+  )
+    return apiError("RATE_LIMITED", "Too many search requests", 429);
   const parsed = searchQuerySchema.safeParse(
-    Object.fromEntries(url.searchParams),
+    Object.fromEntries(new URL(request.url).searchParams),
   );
   if (!parsed.success)
     return apiError(
@@ -17,15 +29,26 @@ export async function GET(request: Request) {
       422,
       parsed.error.flatten(),
     );
-  return apiSuccess(await searchListings(parsed.data));
+  const response = apiSuccess(await searchListings(parsed.data));
+  response.headers.set(
+    "Cache-Control",
+    "public, s-maxage=30, stale-while-revalidate=60",
+  );
+  return response;
 }
-
 export async function POST(request: Request) {
   const access = await getListingManagerAccess();
   if (access.kind === "unauthenticated")
     return apiError("UNAUTHORIZED", "Authentication required", 401);
   if (access.kind === "forbidden")
     return apiError("FORBIDDEN", "A verified host account is required", 403);
+  const blocked = guardMutation(request, {
+    scope: "listing-create",
+    identity: access.user.id,
+    policy: RATE_LIMITS.hostApplication,
+    json: true,
+  });
+  if (blocked) return blocked;
   const parsed = listingSchema.safeParse(
     await request.json().catch(() => null),
   );

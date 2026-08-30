@@ -39,6 +39,7 @@ const serverSchema = z
     SMTP_PORT: z.coerce.number().int().positive().default(587),
     SMTP_USER: z.string().min(1).optional(),
     SMTP_PASSWORD: z.string().min(1).optional(),
+    RATE_LIMIT_STORE: z.enum(["memory", "redis"]).default("memory"),
     HOST_APPLICATION_AUTO_APPROVE: z
       .enum(["true", "false"])
       .default("false")
@@ -80,5 +81,6 @@ export const serverEnv = serverSchema.parse({
   SMTP_PORT: process.env.SMTP_PORT,
   SMTP_USER: process.env.SMTP_USER || undefined,
   SMTP_PASSWORD: process.env.SMTP_PASSWORD || undefined,
+  RATE_LIMIT_STORE: process.env.RATE_LIMIT_STORE,
   HOST_APPLICATION_AUTO_APPROVE: process.env.HOST_APPLICATION_AUTO_APPROVE,
 });

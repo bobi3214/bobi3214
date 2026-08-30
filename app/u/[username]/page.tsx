@@ -21,8 +21,13 @@ export async function generateMetadata({
   params: Promise<{ username: string }>;
 }): Promise<Metadata> {
   const { username } = await params;
-  const p = await load(username);
+  const p = await publicProfile(username.toLowerCase(), null);
   if (!p)
+    return {
+      title: "Profile unavailable",
+      robots: { index: false, follow: false },
+    };
+  if (p.role === "ADMIN")
     return {
       title: "Profile unavailable",
       robots: { index: false, follow: false },
@@ -31,9 +36,13 @@ export async function generateMetadata({
   const description =
     typeof p.bio === "string" ? p.bio.slice(0, 155) : `Meet ${name} on Atithi.`;
   return {
-    title: `${name} (@${p.username})`,
+    title:
+      p.role === "HOST" && p.city
+        ? `${name} — Host in ${p.city}`
+        : `${name} (@${p.username})`,
     description,
     alternates: { canonical: `/u/${p.username}` },
+    robots: { index: true, follow: true },
     openGraph: {
       title: `${name} on Atithi`,
       description,
@@ -110,7 +119,7 @@ export default async function Page({
       <div>
         <SaveButton type="HOST" resourceId={String(p.userId)} />
       </div>
-      `n{" "}
+
       <div className="grid gap-6 md:grid-cols-2">
         <ProfileSection title="About">
           <p className="text-muted-foreground">

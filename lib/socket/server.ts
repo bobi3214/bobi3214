@@ -5,6 +5,7 @@ import {
   typingSchema,
 } from "@/features/messaging/schemas/messaging";
 import { checkRateLimit } from "@/lib/security/rate-limit";
+import { isAllowedSocketOrigin } from "@/lib/security/request";
 import { authenticateSocket } from "./auth";
 import { SOCKET_EVENTS, type Ack } from "./events";
 import { registerSocketServer } from "./hub";
@@ -23,6 +24,9 @@ export function initializeSocketServer(server: HttpServer) {
   const io = new Server(server, {
     path: "/socket.io",
     cors: { origin: process.env.NEXT_PUBLIC_APP_URL, credentials: true },
+    allowRequest: (request, callback) =>
+      callback(null, isAllowedSocketOrigin(request.headers.origin)),
+    maxHttpBufferSize: 1_000_000,
   });
   registerSocketServer(io);
   io.use(async (socket, next) => {
@@ -43,7 +47,12 @@ export function initializeSocketServer(server: HttpServer) {
     socket.on(
       SOCKET_EVENTS.CONVERSATION_JOIN,
       async (conversationId: unknown, ack?: Ack) => {
-        if (typeof conversationId !== "string")
+        if (!checkRateLimit(`socket:join:${userId}`, 30, 60_000).allowed)
+          return ack?.({ ok: false, error: "Please slow down" });
+        if (
+          typeof conversationId !== "string" ||
+          !/^[a-z0-9]{20,32}$/i.test(conversationId)
+        )
           return ack?.({ ok: false, error: "Invalid conversation" });
         try {
           await socketMembership(userId, conversationId);
@@ -112,7 +121,12 @@ export function initializeSocketServer(server: HttpServer) {
     socket.on(
       SOCKET_EVENTS.MESSAGE_READ,
       async (conversationId: unknown, ack?: Ack) => {
-        if (typeof conversationId !== "string")
+        if (!checkRateLimit(`socket:join:${userId}`, 30, 60_000).allowed)
+          return ack?.({ ok: false, error: "Please slow down" });
+        if (
+          typeof conversationId !== "string" ||
+          !/^[a-z0-9]{20,32}$/i.test(conversationId)
+        )
           return ack?.({ ok: false, error: "Invalid conversation" });
         try {
           const receipt = await socketMarkRead(userId, conversationId);
@@ -131,6 +145,8 @@ export function initializeSocketServer(server: HttpServer) {
       [SOCKET_EVENTS.TYPING_STOP, false],
     ] as const)
       socket.on(event, async (payload: unknown) => {
+        if (!checkRateLimit(`socket:typing:${userId}`, 120, 60_000).allowed)
+          return;
         const parsed = typingSchema.safeParse(
           typeof payload === "object" && payload ? payload : { typing },
         );

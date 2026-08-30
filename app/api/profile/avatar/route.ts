@@ -1,4 +1,5 @@
 import { apiError, apiSuccess } from "@/lib/api/response";
+import { isSameOrigin } from "@/lib/security/request";
 import { prisma } from "@/lib/database/prisma";
 import { checkRateLimit, rateLimitKey } from "@/lib/security/rate-limit";
 import {
@@ -9,6 +10,8 @@ import {
 import { getApiUser } from "@/features/profiles/services/api-auth";
 import { validateImageFile } from "@/features/profiles/services/uploads";
 export async function POST(r: Request) {
+  if (!isSameOrigin(r))
+    return apiError("INVALID_ORIGIN", "Request origin is not allowed", 403);
   const u = await getApiUser();
   if (!u) return apiError("UNAUTHORIZED", "Authentication required", 401);
   if (!checkRateLimit(rateLimitKey(r, "avatar", u.id), 10, 3600000).allowed)

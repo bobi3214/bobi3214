@@ -236,47 +236,83 @@ function buildWhere(input: SearchQuery): Prisma.ListingWhereInput {
 }
 
 export async function searchListings(input: SearchQuery) {
-  const rows = await prisma.listing.findMany({
-    where: buildWhere(input),
-    select: publicSearchSelect,
-    orderBy:
-      input.sort === "alphabetical"
-        ? { title: "asc" }
-        : input.sort === "views"
-          ? { viewCount: "desc" }
-          : { publishedAt: "desc" },
-    take: 500,
-  });
+  const where = buildWhere(input);
   const origin =
     input.latitude !== undefined && input.longitude !== undefined
       ? { latitude: input.latitude, longitude: input.longitude }
       : undefined;
-  let items = rows.map((row) => ({
-    ...serialize(row, origin),
-    relevance: relevance(row, input.q),
-  }));
-  if (origin && input.radius)
-    items = items.filter(
-      (item) => item.distanceKm !== null && item.distanceKm <= input.radius!,
+  const orderBy: Prisma.ListingOrderByWithRelationInput =
+    input.sort === "alphabetical"
+      ? { title: "asc" }
+      : input.sort === "views"
+        ? { viewCount: "desc" }
+        : input.sort === "rating"
+          ? { averageRating: "desc" }
+          : input.sort === "reviews"
+            ? { reviewCount: "desc" }
+            : { publishedAt: "desc" };
+  if (!origin) {
+    const skip = (input.page - 1) * input.pageSize;
+    const [total, rows] = await prisma.$transaction([
+      prisma.listing.count({ where }),
+      prisma.listing.findMany({
+        where,
+        select: publicSearchSelect,
+        orderBy,
+        skip,
+        take: input.pageSize,
+      }),
+    ]);
+    const items = rows.map((row) => ({
+      ...serialize(row),
+      relevance: relevance(row, input.q),
+    }));
+    if (input.sort === "relevance" && input.q)
+      items.sort(
+        (a, b) => b.relevance - a.relevance || b.viewCount - a.viewCount,
+      );
+    return {
+      items,
+      pagination: {
+        page: input.page,
+        pageSize: input.pageSize,
+        total,
+        pages: Math.ceil(total / input.pageSize),
+        hasMore: skip + items.length < total,
+      },
+    };
+  }
+  const rows = await prisma.listing.findMany({
+    where,
+    select: publicSearchSelect,
+    orderBy,
+    take: 200,
+  });
+  let items = rows
+    .map((row) => ({
+      ...serialize(row, origin),
+      relevance: relevance(row, input.q),
+    }))
+    .filter(
+      (item) =>
+        !input.radius ||
+        (item.distanceKm !== null && item.distanceKm <= input.radius),
     );
   if (input.sort === "relevance" && input.q)
     items.sort(
       (a, b) => b.relevance - a.relevance || b.viewCount - a.viewCount,
     );
-  if (input.sort === "rating")
-    items.sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0));
-  if (input.sort === "reviews")
-    items.sort((a, b) => b.reviewCount - a.reviewCount);
   const total = items.length;
   const start = (input.page - 1) * input.pageSize;
+  items = items.slice(start, start + input.pageSize);
   return {
-    items: items.slice(start, start + input.pageSize),
+    items,
     pagination: {
       page: input.page,
       pageSize: input.pageSize,
       total,
       pages: Math.ceil(total / input.pageSize),
-      hasMore: start + input.pageSize < total,
+      hasMore: start + items.length < total,
     },
   };
 }

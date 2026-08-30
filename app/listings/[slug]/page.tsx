@@ -27,12 +27,18 @@ export async function generateMetadata({
       robots: { index: false, follow: false },
     };
   const description = listing.summary ?? listing.description.slice(0, 155);
+  const seoTitle = listing.title
+    .toLowerCase()
+    .includes(listing.city.toLowerCase())
+    ? listing.title
+    : `${listing.title} in ${listing.city}`;
   return {
-    title: listing.title,
+    title: seoTitle,
+    robots: { index: true, follow: true },
     description,
     alternates: { canonical: `/listings/${listing.slug}` },
     openGraph: {
-      title: listing.title,
+      title: seoTitle,
       description,
       images: listing.photos[0]?.url
         ? [listing.photos[0].url]
@@ -69,6 +75,17 @@ export default async function Page({
       addressRegion: listing.province,
       addressCountry: "NP",
     },
+    ...(reviews.summary.average && reviews.summary.count > 0
+      ? {
+          aggregateRating: {
+            "@type": "AggregateRating",
+            ratingValue: Number(reviews.summary.average),
+            reviewCount: reviews.summary.count,
+            bestRating: 5,
+            worstRating: 1,
+          },
+        }
+      : {}),
     occupancy: {
       "@type": "QuantitativeValue",
       maxValue: listing.maximumGuests,

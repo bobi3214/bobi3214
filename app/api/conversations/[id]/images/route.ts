@@ -1,4 +1,5 @@
 import { apiError, apiSuccess } from "@/lib/api/response";
+import { isSameOrigin } from "@/lib/security/request";
 import { checkRateLimit } from "@/lib/security/rate-limit";
 import { validateListingImage } from "@/features/listings/services/uploads";
 import {
@@ -14,6 +15,8 @@ export async function POST(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  if (!isSameOrigin(request))
+    return apiError("INVALID_ORIGIN", "Request origin is not allowed", 403);
   const actor = await getMessagingActor();
   if (!actor) return apiError("UNAUTHORIZED", "Authentication required", 401);
   const conversationId = (await params).id;

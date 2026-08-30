@@ -4,8 +4,8 @@ import { safeRedirectPath } from "@/lib/security/safe-redirect";
 
 export default {
   pages: { signIn: "/login", error: "/auth-error" },
-  session: { strategy: "jwt" },
-  trustHost: true,
+  session: { strategy: "jwt", maxAge: 12 * 60 * 60, updateAge: 60 * 60 },
+  trustHost: process.env.AUTH_TRUST_HOST === "true",
   callbacks: {
     authorized({ auth }) {
       return Boolean(auth?.user);

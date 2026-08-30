@@ -2,10 +2,23 @@ import { z } from "zod";
 import { apiError, apiSuccess } from "@/lib/api/response";
 import { prisma } from "@/lib/database/prisma";
 import { NEPAL_PROVINCES } from "@/features/profiles/constants/profile";
+import {
+  checkRateLimit,
+  rateLimitKey,
+  RATE_LIMITS,
+} from "@/lib/security/rate-limit";
 
 const schema = z.object({ q: z.string().trim().min(2).max(80) });
 
 export async function GET(request: Request) {
+  if (
+    !checkRateLimit(
+      rateLimitKey(request, "search-suggestions"),
+      RATE_LIMITS.search.limit,
+      RATE_LIMITS.search.windowMs,
+    ).allowed
+  )
+    return apiError("RATE_LIMITED", "Too many search requests", 429);
   const parsed = schema.safeParse(
     Object.fromEntries(new URL(request.url).searchParams),
   );

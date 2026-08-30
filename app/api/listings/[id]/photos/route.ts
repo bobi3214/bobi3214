@@ -1,4 +1,5 @@
 import { apiError, apiSuccess } from "@/lib/api/response";
+import { isSameOrigin } from "@/lib/security/request";
 import { prisma } from "@/lib/database/prisma";
 import { deleteListingImage, saveListingImage } from "@/lib/storage/local";
 import { validateListingImage } from "@/features/listings/services/uploads";
@@ -10,6 +11,8 @@ export async function POST(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  if (!isSameOrigin(request))
+    return apiError("INVALID_ORIGIN", "Request origin is not allowed", 403);
   const access = await getListingManagerAccess();
   if (access.kind === "unauthenticated")
     return apiError("UNAUTHORIZED", "Authentication required", 401);
@@ -59,6 +62,8 @@ export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  if (!isSameOrigin(request))
+    return apiError("INVALID_ORIGIN", "Request origin is not allowed", 403);
   const access = await getListingManagerAccess();
   if (access.kind === "unauthenticated")
     return apiError("UNAUTHORIZED", "Authentication required", 401);
