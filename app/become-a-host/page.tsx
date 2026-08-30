@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import {
   ArrowRight,
   CalendarCheck,
@@ -7,7 +8,6 @@ import {
   Home,
   ShieldCheck,
 } from "lucide-react";
-import { PageBanner } from "@/components/marketing/page-banner";
 import { SectionHeader } from "@/components/marketing/section-header";
 import { buttonVariants } from "@/components/ui/button";
 import { auth } from "@/auth";
@@ -43,11 +43,46 @@ export default async function BecomeHostPage() {
   ];
   return (
     <>
-      <PageBanner
-        eyebrow="Become a host"
-        title="Share your place. Expand your world."
-        description="Hosting is less about spare space and more about the generosity to share your everyday world—with clear boundaries and complete choice."
-      />
+      <section className="relative isolate min-h-[560px] overflow-hidden text-white">
+        <Image
+          src="/images/become-host-banner.webp"
+          alt="A Nepali host family sharing tea with a traveler"
+          fill
+          priority
+          sizes="100vw"
+          className="-z-20 object-cover object-[42%_center]"
+        />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-black/75 via-black/40 to-black/10" />
+        <div className="mx-auto flex min-h-[560px] max-w-7xl items-center px-5 py-20 sm:px-8">
+          <div className="max-w-2xl">
+            <p className="text-sm font-bold tracking-[.18em] text-amber-300 uppercase">
+              Become a host
+            </p>
+            <h1 className="font-display mt-4 text-5xl leading-none font-semibold sm:text-6xl">
+              Share your home. Share Nepal.
+            </h1>
+            <p className="mt-6 max-w-xl text-lg leading-8 text-white/80">
+              Meet travelers, exchange cultures, and represent your
+              community—with clear boundaries and complete choice.
+            </p>
+            <Link
+              href={
+                session?.user
+                  ? session.user.role === "HOST"
+                    ? "/host/dashboard"
+                    : "/become-a-host/apply"
+                  : "/login?callbackUrl=%2Fbecome-a-host%2Fapply"
+              }
+              className={`${buttonVariants({ size: "lg" })} mt-8 bg-white text-slate-900 hover:bg-white/90`}
+            >
+              {session?.user?.role === "HOST"
+                ? "Open Host Dashboard"
+                : "Start your application"}
+              <ArrowRight className="size-4" />
+            </Link>
+          </div>
+        </div>
+      </section>
       <section className="px-5 py-20 sm:px-8 sm:py-28">
         <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-2">
           <SectionHeader

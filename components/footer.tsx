@@ -1,52 +1,53 @@
 import Link from "next/link";
-import { Facebook, Heart, Instagram, Twitter } from "lucide-react";
+import { Heart } from "lucide-react";
 import { Logo } from "@/components/logo";
 const groups = [
   {
-    title: "Discover",
+    title: "Explore",
     links: [
-      ["About", "/about"],
-      ["Features", "/features"],
-      ["Become a host", "/become-a-host"],
-      ["Help center", "/help"],
+      ["Explore stays", "/explore"],
+      ["Map", "/map"],
+      ["Recommendations", "/recommendations"],
+      ["Trip planner", "/ai-trip-planner"],
     ],
   },
   {
-    title: "Atithi",
+    title: "Hosting",
     links: [
+      ["Become a host", "/become-a-host"],
+      ["Host application", "/become-a-host/apply"],
+      ["Host dashboard", "/host/dashboard"],
+    ],
+  },
+  {
+    title: "Support",
+    links: [
+      ["Help center", "/help"],
       ["Contact", "/contact"],
+      ["Trust & safety", "/features"],
+    ],
+  },
+  {
+    title: "Legal",
+    links: [
       ["Privacy", "/privacy"],
       ["Terms", "/terms"],
-      ["Sign up", "/register"],
     ],
   },
 ];
 export function Footer() {
   return (
     <footer className="border-border bg-card border-t">
-      <div className="mx-auto grid max-w-7xl gap-12 px-5 py-14 sm:px-8 lg:grid-cols-[1.4fr_.6fr_.6fr]">
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-2 lg:grid-cols-[1.4fr_repeat(4,.65fr)] lg:px-8">
         <div>
           <Logo />
           <p className="text-muted-foreground mt-5 max-w-sm text-sm leading-6">
-            A hospitality exchange community built on generosity, curiosity, and
-            the belief that every journey is better with a human connection.
+            Discover Nepal through trusted local hospitality, respectful
+            cultural exchange, and the people who call each place home.
           </p>
-          <div className="mt-6 flex gap-2">
-            {[
-              { icon: Instagram, label: "Instagram" },
-              { icon: Facebook, label: "Facebook" },
-              { icon: Twitter, label: "X" },
-            ].map(({ icon: Icon, label }) => (
-              <Link
-                key={label}
-                href="#"
-                aria-label={`${label} placeholder`}
-                className="border-border text-muted-foreground hover:border-primary hover:text-primary grid size-10 place-items-center rounded-full border transition"
-              >
-                <Icon className="size-4" />
-              </Link>
-            ))}
-          </div>
+          <p className="text-primary mt-6 text-sm font-semibold">
+            Atithi means “guest” — welcomed with care.
+          </p>
         </div>
         {groups.map((group) => (
           <nav key={group.title} aria-label={`${group.title} links`}>
@@ -56,7 +57,7 @@ export function Footer() {
                 <li key={href}>
                   <Link
                     href={href}
-                    className="text-muted-foreground hover:text-foreground text-sm"
+                    className="text-muted-foreground hover:text-foreground text-sm transition-colors"
                   >
                     {label}
                   </Link>

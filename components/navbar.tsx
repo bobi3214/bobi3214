@@ -19,8 +19,8 @@ import { NotificationBell } from "@/features/notifications/components/notificati
 
 const links = [
   { href: "/explore", label: "Explore" },
-  { href: "/about", label: "About" },
-  { href: "/features", label: "Features" },
+  { href: "/map", label: "Map" },
+  { href: "/recommendations", label: "For you" },
   { href: "/become-a-host", label: "Become a host" },
   { href: "/help", label: "Help" },
 ];

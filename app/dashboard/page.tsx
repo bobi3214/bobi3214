@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { requireVerifiedUser } from "@/lib/auth/current-user";
 import { prisma } from "@/lib/database/prisma";
 import { recommendListings } from "@/features/recommendations/services/recommendation-service";
@@ -94,13 +95,29 @@ export default async function Page() {
   ];
   return (
     <main className="mx-auto grid max-w-6xl gap-8 px-5 py-10">
-      <header>
-        <p className="text-primary text-sm font-semibold">
-          Namaste, {user.name ?? "traveler"}
-        </p>
-        <h1 className="font-display text-4xl font-semibold">
-          Your Atithi dashboard
-        </h1>
+      <header className="relative isolate min-h-64 overflow-hidden rounded-[2rem] text-white shadow-sm">
+        <Image
+          src="/images/homepage-hero.webp"
+          alt=""
+          fill
+          sizes="(max-width: 1152px) 100vw, 1152px"
+          className="-z-20 object-cover object-[58%_center]"
+        />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-black/75 via-black/45 to-black/10" />
+        <div className="flex min-h-64 flex-col justify-center p-7 sm:p-10">
+          <p className="text-sm font-semibold text-amber-300">
+            Namaste, {user.name ?? "traveler"}
+          </p>
+          <h1 className="font-display mt-2 text-4xl font-semibold sm:text-5xl">
+            Where will Nepal take you next?
+          </h1>
+          <Link
+            href="/explore"
+            className="mt-6 w-fit rounded-full bg-white px-5 py-3 text-sm font-semibold text-slate-900"
+          >
+            Explore hosts →
+          </Link>
+        </div>
       </header>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {widgets.map(({ label, value, href }) => (

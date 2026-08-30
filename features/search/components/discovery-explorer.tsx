@@ -138,8 +138,22 @@ export function DiscoveryExplorer({
   }
 
   return (
-    <div className="mx-auto grid max-w-7xl gap-6 px-5 py-8">
-      <div className="flex flex-wrap gap-3">
+    <div className="mx-auto grid max-w-7xl gap-6 px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
+      {!mapOnly && (
+        <header className="max-w-3xl">
+          <p className="text-primary text-sm font-bold tracking-[.16em] uppercase">
+            Find your welcome
+          </p>
+          <h1 className="font-display mt-2 text-4xl font-semibold sm:text-5xl">
+            Explore stays across Nepal
+          </h1>
+          <p className="text-muted-foreground mt-3 text-lg">
+            Search real published homes, then refine by place, language,
+            amenities and travel context.
+          </p>
+        </header>
+      )}
+      <div className="border-border bg-card sticky top-20 z-30 flex flex-wrap gap-3 rounded-2xl border p-3 shadow-sm">
         <SearchBar
           value={filters.q ?? ""}
           onChange={(q) => setFilters((old) => ({ ...old, q }))}
@@ -176,13 +190,15 @@ export function DiscoveryExplorer({
             >
               <X />
             </button>
-            <FilterSidebar
-              filters={filters}
-              onChange={(key, value) =>
-                setFilters((old) => ({ ...old, [key]: value }))
-              }
-              onApply={() => apply()}
-            />
+            <div className="lg:sticky lg:top-40">
+              <FilterSidebar
+                filters={filters}
+                onChange={(key, value) =>
+                  setFilters((old) => ({ ...old, [key]: value }))
+                }
+                onApply={() => apply()}
+              />
+            </div>
           </div>
         </div>
         <div className="grid min-w-0 gap-5">

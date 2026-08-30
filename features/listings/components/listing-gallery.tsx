@@ -13,22 +13,46 @@ export function ListingGallery({
       </div>
     );
   return (
-    <div className="grid gap-2 overflow-hidden rounded-3xl sm:grid-cols-2">
-      {photos.slice(0, 4).map((photo, index) => (
-        <div
-          key={photo.id}
-          className={`relative ${index === 0 ? "aspect-[4/3] sm:row-span-2" : "aspect-[8/3]"}`}
-        >
-          <Image
-            src={photo.url}
-            alt={photo.altText ?? title}
-            fill
-            priority={index === 0}
-            className="object-cover"
-            sizes={index === 0 ? "(max-width: 640px) 100vw, 50vw" : "50vw"}
-          />
-        </div>
-      ))}
-    </div>
+    <>
+      <div className="-mx-5 flex snap-x snap-mandatory gap-2 overflow-x-auto px-5 sm:hidden">
+        {photos.slice(0, 5).map((photo, index) => (
+          <div
+            key={photo.id}
+            className="relative aspect-[4/3] w-[88vw] shrink-0 snap-center overflow-hidden rounded-2xl"
+          >
+            <Image
+              src={photo.url}
+              alt={photo.altText ?? `${title} photo ${index + 1}`}
+              fill
+              priority={index === 0}
+              className="object-cover"
+              sizes="88vw"
+            />
+          </div>
+        ))}
+      </div>
+      <div className="hidden h-[520px] grid-cols-4 grid-rows-2 gap-2 overflow-hidden rounded-[2rem] sm:grid">
+        {photos.slice(0, 5).map((photo, index) => (
+          <div
+            key={photo.id}
+            className={`relative overflow-hidden ${index === 0 ? "col-span-2 row-span-2" : photos.length < 5 ? "col-span-2" : ""}`}
+          >
+            <Image
+              src={photo.url}
+              alt={photo.altText ?? `${title} photo ${index + 1}`}
+              fill
+              priority={index === 0}
+              className="object-cover transition duration-500 hover:scale-[1.02] motion-reduce:transform-none"
+              sizes={index === 0 ? "50vw" : "25vw"}
+            />
+            {index === 4 && photos.length > 5 && (
+              <span className="absolute right-4 bottom-4 rounded-full bg-black/65 px-4 py-2 text-sm font-semibold text-white backdrop-blur">
+                +{photos.length - 5} photos
+              </span>
+            )}
+          </div>
+        ))}
+      </div>
+    </>
   );
 }

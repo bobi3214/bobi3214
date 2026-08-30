@@ -5,9 +5,11 @@ type State = { saved: boolean; id: string | null };
 export function SaveButton({
   type,
   resourceId,
+  compact = false,
 }: {
   type: "LISTING" | "HOST";
   resourceId: string;
+  compact?: boolean;
 }) {
   const client = useQueryClient();
   const key = ["wishlist-state", type, resourceId] as const;
@@ -64,13 +66,13 @@ export function SaveButton({
       type="button"
       disabled={mutation.isPending || state.isLoading}
       onClick={() => mutation.mutate()}
-      className="border-border bg-card inline-flex items-center gap-2 rounded-full border px-3 py-2 text-sm"
+      className={`border-border bg-card inline-flex items-center gap-2 rounded-full border text-sm ${compact ? "size-10 justify-center p-0" : "px-3 py-2"}`}
       aria-pressed={Boolean(state.data?.saved)}
     >
       <Heart
         className={`size-4 ${state.data?.saved ? "fill-rose-500 text-rose-500" : ""}`}
       />
-      {state.data?.saved ? "Saved" : "Save"}
+      {!compact && (state.data?.saved ? "Saved" : "Save")}
     </button>
   );
 }
