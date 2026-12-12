@@ -177,3 +177,4 @@ Security headers include a production CSP/HSTS policy, origin checks protect hig
 ## Intelligent travel features (Phase 16)
 
 Atithi now includes an explainable recommendation engine, authenticated host–traveler compatibility, a deterministic Nepal trip planner that saves to Travel Plans, database-derived destination suggestions, and published-review sentiment summaries. No external AI key is needed: local development and production use bounded PostgreSQL queries and documented deterministic algorithms. Run the app normally, visit `/recommendations` or `/ai-trip-planner`, and see `docs/ai-architecture.md`, `docs/ai-recommendations.md`, `docs/ai-trip-planner.md`, and `docs/review-intelligence.md` for behavior and limitations. If a future generative provider fails, core listings, search, profiles and planning must continue using deterministic behavior.
+"# bobi3214" 
